@@ -75,6 +75,29 @@ footer{background:rgba(255,255,255,.8);backdrop-filter:blur(12px)}
 @media(max-width:590px){.hero{padding:42px 0}.hero h1{font-size:59px;letter-spacing:-4px}.art{height:275px;border-radius:20px}.orb{width:165px;height:165px}.float{font-size:8px;padding:8px 10px}.f2{right:12px}.f4{right:12px}.stats{gap:20px}.stats strong{font-size:20px}.directory{padding-top:62px}.cards{grid-template-columns:1fr}.cover{height:180px}.callout{padding:25px}.trustin{justify-content:center}.trustin span{width:44%;text-align:center}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
+
+/* Compact icon rail: expands when the pointer enters the dashboard */
+@media (min-width:761px){
+  body{padding-left:72px;transition:padding-left .25s ease}
+  .sidebar{width:72px;padding:22px 10px;overflow:hidden;transition:width .25s ease,padding .25s ease;box-shadow:5px 0 24px rgba(25,43,91,.035)}
+  .sidebar:hover,.sidebar:focus-within{width:248px;padding:25px 16px;box-shadow:14px 0 38px rgba(25,43,91,.10)}
+  .sidebrand{height:43px;white-space:nowrap;overflow:hidden;font-size:0;padding:4px 10px 18px}
+  .sidebrand:before{content:"K";display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#315cff,#7558ff);color:white;font-size:17px;letter-spacing:-1px}
+  .sidebrand b{display:none}
+  .sidebar:hover .sidebrand,.sidebar:focus-within .sidebrand{font-size:21px}
+  .sidebar:hover .sidebrand:before,.sidebar:focus-within .sidebrand:before{display:none}
+  .sidebar:hover .sidebrand b,.sidebar:focus-within .sidebrand b{display:inline;color:var(--b)}
+  .sidebtn{white-space:nowrap;overflow:hidden;min-height:42px;padding:11px 12px;font-size:0;gap:13px}
+  .sidebtn .ico{display:inline-grid;place-items:center;flex:0 0 22px;width:22px;height:22px;font-size:18px}
+  .sidebar:hover .sidebtn,.sidebar:focus-within .sidebtn{font-size:12px}
+  .sideheading{height:12px;overflow:hidden;font-size:0;padding:0 11px}
+  .sidebar:hover .sideheading,.sidebar:focus-within .sideheading{font-size:9px}
+  .sideuser{justify-content:center;overflow:hidden;white-space:nowrap;padding:8px 4px}
+  .sideuser>div:last-child{display:none}
+  .sidebar:hover .sideuser,.sidebar:focus-within .sideuser{justify-content:flex-start;padding:10px}
+  .sidebar:hover .sideuser>div:last-child,.sidebar:focus-within .sideuser>div:last-child{display:block}
+}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><button class="side-toggle" id="sideToggle" aria-label="Open menu">☰</button><aside class="sidebar" id="sidebar"><a class="sidebrand" href="#">KEIZE<b>.</b>FIND</a><button class="sidebtn active" data-target="home"><span class="ico">⌂</span>Overview</button><div class="sideheading">WORKSPACE</div><button class="sidebtn" data-target="projects"><span class="ico">▦</span>Projects</button><button class="sidebtn" data-target="research"><span class="ico">◫</span>Research</button><button class="sidebtn" id="sideAddProject"><span class="ico">＋</span>Add project</button><button class="sidebtn" id="sideAddReport"><span class="ico">✎</span>Add research</button><div class="sideheading">MANAGE</div><button class="sidebtn" id="sideManage"><span class="ico">☷</span>Manage content</button><div class="sidebottom"><div class="sideuser"><div class="avatar">K</div><div><strong>KEIZE.FIND</strong><div style="color:#98a2b3;margin-top:3px">Project workspace</div></div></div><button class="sidebtn" id="sideLogin"><span class="ico">⇥</span>Admin login</button></div></aside>
 <header><div class="shell nav"><a class="brand" href="#">KEIZE<b>.</b>FIND</a><nav class="navlinks"><a href="#projects">Projects</a><a href="#research">Research</a><a href="#about">About</a></nav><button class="btn primary" id="adminOpen">Admin login ↗</button></div></header>
 <div class="adminbar" id="adminbar"><div class="shell"><span>ADMIN MODE · Changes publish to the public site</span><span><button onclick="openEditor('project')">＋ Add project</button> <button onclick="openEditor('report')">＋ Add report</button> <button onclick="loadAdmin()">Manage</button> <button onclick="logout()">Log out</button></span></div></div>
