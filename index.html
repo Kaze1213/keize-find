@@ -62,7 +62,7 @@ body{padding-left:76px}
 .side-access:hover{background:rgba(97,230,255,.09);color:var(--cyan);border-color:rgba(97,230,255,.34);transform:translateY(-2px)}
 .side-access .side-label{font-size:10px}
 .sidebar-scrim{display:none}
-.menu-toggle{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center}
+.menu-toggle{display:none;width:40px;height:40px;align-items:center;justify-content:center}
 @media(hover:hover){
  .site-header a,.site-footer a,.section-link,.card-open,.button,.filter,.side-access{transition:color .22s,background .22s,border-color .22s,transform .22s,box-shadow .22s}
  .site-footer a:hover,.section-link:hover,.card-open:hover{color:var(--cyan);text-shadow:0 0 17px rgba(97,230,255,.22);transform:translateX(2px)}
@@ -262,7 +262,7 @@ $("sideAddResearch").addEventListener("click",()=>{setSidebarOpen(false);openEdi
 $("sideManageContent").addEventListener("click",()=>{setSidebarOpen(false);loadAdmin()});
 
 document.querySelectorAll(".backdrop").forEach(backdrop=>backdrop.addEventListener("click",event=>{if(event.target===backdrop)backdrop.style.display="none"}));
-document.addEventListener("keydown",event=>{if(event.key==="Escape")document.querySelectorAll(".backdrop").forEach(x=>x.style.display="none")});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){document.querySelectorAll(".backdrop").forEach(x=>x.style.display="none");setSidebarOpen(false)}});
 init();
 </script>
 </body></html>
