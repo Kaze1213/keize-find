@@ -28,10 +28,96 @@
 @media(max-width:920px){.hero{grid-template-columns:1fr;gap:35px;padding-top:66px}.hero-visual{min-height:380px}.featured{grid-template-columns:1fr}.featured-art{min-height:230px;grid-row:1}.featured-copy{padding:28px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,1fr)}.metric:nth-child(2){border-right:0}.metric:nth-child(-n+2){border-bottom:1px solid var(--line)}.section{padding:66px 0}}
 @media(max-width:680px){.wrap{width:min(100% - 32px,1200px)}.site-header{height:68px}.navlinks{display:none;position:absolute;top:68px;left:0;right:0;padding:17px 22px 20px;background:#0b1422;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:17px}.navlinks.open{display:flex}.menu-toggle{display:flex;width:38px;height:38px}.nav-actions .button{display:inline-flex;min-height:38px;padding:8px 9px;font-size:9px}.brand{font-size:16px}.hero{padding:54px 0 48px;min-height:0}.hero h1{font-size:clamp(49px,13vw,68px);letter-spacing:-4px}.hero-copy>p{font-size:13px}.hero-visual{min-height:310px}.core{width:176px}.core-letter{font-size:58px}.float-label{font-size:7px;padding:8px}.float-a{left:0}.float-b{right:0}.metrics{grid-template-columns:repeat(2,1fr)}.metric{padding:16px 10px;gap:10px}.metric strong{font-size:21px}.metric span{font-size:8px}.section{padding:54px 0}.section-top{align-items:flex-start;flex-direction:column;gap:11px}.section-top h2{font-size:31px}.cards{grid-template-columns:1fr}.content-card{min-height:320px}.card-cover{height:175px}.featured-copy{padding:24px}.featured-art{min-height:200px}.about-panel{padding:26px}.about-panel:after{right:-4%;font-size:140px}.adminbar .wrap{align-items:flex-start;flex-direction:column}.adminrow{align-items:flex-start;flex-direction:column}.adminrow>div:last-child{display:flex;flex-wrap:wrap;gap:5px}.adminrow button{margin:0}.footer-row{align-items:flex-start;flex-direction:column}.footer-links{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+/* Sidebar navigation + cursor response */
+.site-header .brand{display:none}
+.site-header .nav{justify-content:flex-end}
+.navlinks{display:none!important}
+body{padding-left:76px}
+.sidebar{position:fixed;inset:0 auto 0 0;width:76px;z-index:45;display:flex;flex-direction:column;gap:17px;padding:22px 11px;background:rgba(9,16,29,.96);border-right:1px solid #22354d;box-shadow:8px 0 32px rgba(0,0,0,.18);backdrop-filter:blur(22px);overflow:hidden;transition:width .28s cubic-bezier(.2,.8,.2,1),padding .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
+.sidebar:hover,.sidebar:focus-within{width:258px;padding:22px 15px;box-shadow:18px 0 48px rgba(0,0,0,.32)}
+.side-brand{height:40px;display:flex;align-items:center;gap:11px;padding:4px 8px;white-space:nowrap;margin-bottom:8px}
+.side-brand-mark{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,var(--cyan),#8aaaff 72%,var(--violet));color:#07121d;font-size:15px;font-weight:900;box-shadow:0 0 22px rgba(97,230,255,.19)}
+.side-brand-name{font-size:17px;letter-spacing:-.7px;font-weight:800;opacity:0;max-width:0;overflow:hidden;transform:translateX(-5px);transition:opacity .22s,transform .22s,max-width .28s}
+.side-brand-name b{color:var(--cyan)}
+.sidebar:hover .side-brand-name,.sidebar:focus-within .side-brand-name{opacity:1;max-width:170px;transform:translateX(0)}
+.side-caption{padding:0 11px;color:#62758e;font:8px var(--mono);letter-spacing:1.7px;white-space:nowrap;opacity:0;height:0;overflow:hidden;transition:opacity .2s,height .2s}
+.sidebar:hover .side-caption,.sidebar:focus-within .side-caption{opacity:1;height:12px}
+.side-nav{display:grid;gap:6px}
+.side-link{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:44px;padding:10px 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:#91a3bb;text-align:left;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;transition:color .2s,background .2s,border-color .2s,transform .2s}
+.side-icon{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;color:#8197b1;transition:color .2s,transform .22s}
+.side-icon .icon{width:19px;height:19px}
+.side-label{opacity:0;max-width:0;overflow:hidden;transform:translateX(-5px);transition:opacity .2s,transform .2s,max-width .25s}
+.sidebar:hover .side-label,.sidebar:focus-within .side-label{opacity:1;max-width:180px;transform:translateX(0)}
+.side-link:hover,.side-link:focus-visible{color:#f0fbff;background:rgba(97,230,255,.07);border-color:rgba(97,230,255,.13);transform:translateX(2px);outline:none}
+.side-link:hover .side-icon,.side-link:focus-visible .side-icon{color:var(--cyan);transform:scale(1.06)}
+.side-link.active{color:var(--cyan);background:rgba(97,230,255,.09);border-color:rgba(97,230,255,.16)}
+.side-link.active .side-icon{color:var(--cyan)}
+.side-rule{height:1px;background:var(--line);margin:2px 8px 0}
+.side-admin-tools{display:grid;gap:6px}
+.side-action{font-family:var(--sans)}
+.side-bottom{margin-top:auto;display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+.side-status{display:flex;align-items:center;gap:11px;min-height:34px;padding:6px 12px;color:#778ba4;font:8px var(--mono);letter-spacing:.4px;white-space:nowrap}
+.side-status-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px rgba(198,245,108,.75)}
+.side-access{display:flex;align-items:center;gap:13px;width:100%;min-height:43px;padding:10px 12px;border:1px solid #2a405b;border-radius:11px;background:#101b2b;color:#b4c6db;font-size:11px;font-weight:800;text-align:left;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.side-access:hover{background:rgba(97,230,255,.09);color:var(--cyan);border-color:rgba(97,230,255,.34);transform:translateY(-2px)}
+.side-access .side-label{font-size:10px}
+.sidebar-scrim{display:none}
+.menu-toggle{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center}
+@media(hover:hover){
+ .site-header a,.site-footer a,.section-link,.card-open,.button,.filter,.side-access{transition:color .22s,background .22s,border-color .22s,transform .22s,box-shadow .22s}
+ .site-footer a:hover,.section-link:hover,.card-open:hover{color:var(--cyan);text-shadow:0 0 17px rgba(97,230,255,.22);transform:translateX(2px)}
+ .section-top h2,.about-panel h2,.featured-copy h3,.content-card h3,.metric strong{transition:color .28s ease,text-shadow .28s ease,transform .28s ease}
+ .section-top h2:hover,.about-panel h2:hover,.featured-copy h3:hover{color:var(--cyan);text-shadow:0 0 22px rgba(97,230,255,.16);transform:translateX(3px)}
+ .content-card:hover h3{color:var(--cyan);text-shadow:0 0 18px rgba(97,230,255,.12);transform:translateX(3px)}
+ .metric:hover strong{color:var(--cyan);text-shadow:0 0 20px rgba(97,230,255,.22)}
+ .hero-copy h1 span{transition:filter .28s ease,text-shadow .28s ease}
+ .hero-copy h1:hover span{filter:brightness(1.22);text-shadow:0 0 28px rgba(97,230,255,.18)}
+}
+@media(max-width:680px){
+ body{padding-left:0}
+ .site-header .nav{justify-content:flex-end}
+ .menu-toggle{display:inline-flex}
+ .sidebar{width:286px;max-width:86vw;padding:22px 17px;transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:20px 0 55px rgba(0,0,0,.42)}
+ .sidebar:hover,.sidebar:focus-within{width:286px;max-width:86vw;padding:22px 17px}
+ .side-brand-name,.side-label,.side-caption{opacity:1;max-width:190px;height:auto;transform:none}
+ .side-caption{height:12px}
+ .sidebar-scrim{position:fixed;inset:0;z-index:40;border:0;background:rgba(0,5,13,.64);backdrop-filter:blur(3px);opacity:0;pointer-events:none;display:block;transition:opacity .25s}
+ body.sidebar-open .sidebar{transform:translateX(0)}
+ body.sidebar-open .sidebar-scrim{opacity:1;pointer-events:auto}
+ body.sidebar-open{overflow:hidden}
+ .nav-actions .button{display:inline-flex}
+ .menu-toggle{margin-left:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ .sidebar,.side-link,.side-access,.side-label,.side-brand-name,.side-icon,.content-card h3,.section-top h2,.about-panel h2,.featured-copy h3,.metric strong{transition:none!important}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body>
+<body>\n<aside class="sidebar" id="sidebar" aria-label="KEIZE.FIND sidebar">
+  <a class="side-brand" href="#home" aria-label="KEIZE.FIND home"><span class="side-brand-mark">K</span><span class="side-brand-name">KEIZE<b>.</b>FIND</span></a>
+  <div class="side-caption">EXPLORE</div>
+  <nav class="side-nav" aria-label="Explore sections">
+    <a class="side-link active" href="#home" data-target="home" title="Overview"><span class="side-icon"><svg class="icon" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="side-label">Overview</span></a>
+    <a class="side-link" href="#projects" data-target="projects" title="Projects"><span class="side-icon"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><span class="side-label">Projects</span></a>
+    <a class="side-link" href="#research" data-target="research" title="Research"><span class="side-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg></span><span class="side-label">Research</span></a>
+    <a class="side-link" href="#about" data-target="about" title="About"><span class="side-icon"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg></span><span class="side-label">About</span></a>
+  </nav>
+  <div class="side-rule"></div>
+  <div class="side-admin-tools" id="sideAdminTools" style="display:none">
+    <div class="side-caption">ADMIN WORKSPACE</div>
+    <button class="side-link side-action" id="sideAddProject" title="Add project"><span class="side-icon"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><span class="side-label">Add project</span></button>
+    <button class="side-link side-action" id="sideAddResearch" title="Add research"><span class="side-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12 12v6M9 15h6"/></svg></span><span class="side-label">Add research</span></button>
+    <button class="side-link side-action" id="sideManageContent" title="Manage content"><span class="side-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="10" cy="18" r="1"/></svg></span><span class="side-label">Manage content</span></button>
+    <div class="side-rule"></div>
+  </div>
+  <div class="side-bottom">
+    <div class="side-status"><span class="side-status-dot"></span><span class="side-label">Ideas are in motion</span></div>
+    <button class="side-access" id="sideAdminAccess"><span class="side-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span class="side-label">Admin sign in</span></button>
+  </div>
+</aside>
+<button class="sidebar-scrim" id="sidebarScrim" aria-label="Close sidebar"></button>
+
 <header class="site-header"><div class="wrap nav">
 <a class="brand" href="#"><span class="brand-mark">K</span><span>KEIZE<b>.</b>FIND</span></a>
 <nav class="navlinks" id="mainNav" aria-label="Main navigation"><a href="#projects">Projects</a><a href="#research">Research</a><a href="#about">About</a></nav>
@@ -99,7 +185,7 @@ function safeUrl(value){const raw=String(value??"").trim();if(!raw)return"";if(/
 function notify(message){$("toast").textContent=message;$("toast").style.display="block";clearTimeout(notify.timer);notify.timer=setTimeout(()=>$("toast").style.display="none",3200)}
 function openModal(id){const el=$(id);if(el)el.style.display="flex"}
 function closeModal(id){const el=$(id);if(el)el.style.display="none"}
-function isAdminUser(){return !!(user&&user.app_metadata&&user.app_metadata.role==="admin")}function syncAdmin(){const signed=isAdminUser();$("adminbar").style.display=signed?"block":"none";$("adminOpen").textContent=signed?"Admin workspace ↗":"Admin sign in ↗"}
+function isAdminUser(){return !!(user&&user.app_metadata&&user.app_metadata.role==="admin")}function syncAdmin(){const signed=isAdminUser();$("adminbar").style.display=signed?"block":"none";$("adminOpen").textContent=signed?"Admin workspace ↗":"Admin sign in ↗";$("sideAdminTools").style.display=signed?"grid":"none";$("sideAdminAccess").querySelector(".side-label").textContent=signed?"Admin workspace":"Admin sign in"}
 const featuredResearch={type:"report",title:"The Fourth Dimension: Beyond 3D",category:"Mathematics & Physics",summary:"A guided investigation into 4D space, Flatland, tesseracts, six rotation planes, and interactive geometric projections.",image_url:"research/fourth-dimension/assets/tesseract-cover.svg",content_url:"research/fourth-dimension/",tags:["4D geometry","Interactive lab","Physics"]};
 function card(item){
  const image=safeUrl(item.image_url);
@@ -166,8 +252,15 @@ $("contentForm").addEventListener("submit",async event=>{
 });
 async function togglePublish(id,status){const {error}=await db.from("content").update({status:status==="published"?"draft":"published"}).eq("id",id);if(error){notify(error.message);return}notify("Visibility updated.");await loadPublic();await loadAdmin()}
 async function deleteContent(id){if(!confirm("Permanently delete this item?"))return;const {error}=await db.from("content").delete().eq("id",id);if(error){notify(error.message);return}notify("Content deleted.");await loadPublic();await loadAdmin()}
-$("sideToggle").addEventListener("click",()=>{const nav=$("mainNav");const isOpen=nav.classList.toggle("open");$("sideToggle").setAttribute("aria-expanded",String(isOpen))});
-document.querySelectorAll("#mainNav a").forEach(link=>link.addEventListener("click",()=>{$("mainNav").classList.remove("open");$("sideToggle").setAttribute("aria-expanded","false")}));
+function setSidebarOpen(open){document.body.classList.toggle("sidebar-open",open);$("sidebar").classList.toggle("open",open);$("sideToggle").setAttribute("aria-expanded",String(open));$("sideToggle").setAttribute("aria-label",open?"Close menu":"Open menu")}
+$("sideToggle").addEventListener("click",()=>setSidebarOpen(!document.body.classList.contains("sidebar-open")));
+$("sidebarScrim").addEventListener("click",()=>setSidebarOpen(false));
+document.querySelectorAll(".side-link[data-target]").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".side-link[data-target]").forEach(x=>x.classList.toggle("active",x===link));setSidebarOpen(false)}));
+$("sideAdminAccess").addEventListener("click",()=>{setSidebarOpen(false);if(isAdminUser())loadAdmin();else openModal("authModal")});
+$("sideAddProject").addEventListener("click",()=>{setSidebarOpen(false);openEditor("project")});
+$("sideAddResearch").addEventListener("click",()=>{setSidebarOpen(false);openEditor("report")});
+$("sideManageContent").addEventListener("click",()=>{setSidebarOpen(false);loadAdmin()});
+
 document.querySelectorAll(".backdrop").forEach(backdrop=>backdrop.addEventListener("click",event=>{if(event.target===backdrop)backdrop.style.display="none"}));
 document.addEventListener("keydown",event=>{if(event.key==="Escape")document.querySelectorAll(".backdrop").forEach(x=>x.style.display="none")});
 init();
