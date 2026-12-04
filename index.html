@@ -323,16 +323,18 @@ init();
   }
 
   let W = 1, H = 1, cx = 0.5, cy = 0.5, dpr = 1, T = 0;
-  let raf = 0, last = 0, visible = true, hasDrawn = false;
+  let raf = 0, last = 0, lastFrame = 0, visible = true, hasDrawn = false;
   const reducedMotion = !!(window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   const pointer = { x: 0, y: 0, ox: 0, oy: 0, down: false, active: false };
   const particleCanvas = document.createElement("canvas");
   const particleCtx = particleCanvas.getContext("2d", { alpha: true });
-  let particleImage = null, particleData = null, particleScale = 0.52;
+  let particleScale = 0.45;
   let N = 0;
-  let px, py, pvx, pvy, ph, pl, pspd;
+  let px, py, prevX, prevY, pvx, pvy, ph, pl, pspd;
+  const FLOW_CELL = 80;
+  let flowCols = 0, flowRows = 0, flowX = null, flowY = null, flowTimer = 0;
   const meteors = [];
   const shocks = [];
 
@@ -412,24 +414,45 @@ init();
   }
 
   function buildParticles(){
-    N = Math.max(2400, Math.min(8000, Math.floor(W*H/150)));
+    // Keep the field dense without letting particle count explode on large displays.
+    N = Math.max(900, Math.min(2800, Math.floor(W*H/740)));
     px=new Float32Array(N); py=new Float32Array(N);
+    prevX=new Float32Array(N); prevY=new Float32Array(N);
     pvx=new Float32Array(N); pvy=new Float32Array(N);
     ph=new Float32Array(N); pl=new Float32Array(N);
     pspd=new Float32Array(N);
     for(let i=0;i<N;i++){
       px[i]=Math.random()*W;
       py[i]=Math.random()*H;
+      prevX[i]=px[i]; prevY[i]=py[i];
       pvx[i]=(Math.random()-0.5)*1.5;
       pvy[i]=(Math.random()-0.5)*1.5;
       ph[i]=Math.random()*360;
       pl[i]=Math.random();
     }
-    particleScale = 0.52;
+    particleScale = 0.45;
     particleCanvas.width=Math.max(1,Math.ceil(W*particleScale));
     particleCanvas.height=Math.max(1,Math.ceil(H*particleScale));
-    particleImage=particleCtx.createImageData(particleCanvas.width,particleCanvas.height);
-    particleData=particleImage.data;
+    particleCtx.clearRect(0,0,particleCanvas.width,particleCanvas.height);
+    flowCols=Math.ceil(W/FLOW_CELL)+2;
+    flowRows=Math.ceil(H/FLOW_CELL)+2;
+    flowX=new Float32Array(flowCols*flowRows);
+    flowY=new Float32Array(flowCols*flowRows);
+    flowTimer=0;
+    refreshFlowField();
+  }
+
+  // Expensive noise is evaluated on a coarse grid, not once per particle.
+  // Particles smoothly interpolate between nearby flow vectors.
+  function refreshFlowField(){
+    for(let gy=0;gy<flowRows;gy++){
+      for(let gx=0;gx<flowCols;gx++){
+        const idx=gy*flowCols+gx;
+        const v=curl(gx*FLOW_CELL,gy*FLOW_CELL,T);
+        flowX[idx]=v.vx;
+        flowY[idx]=v.vy;
+      }
+    }
   }
 
   function resize(){
@@ -437,7 +460,7 @@ init();
     W=Math.max(1,window.innerWidth);
     H=Math.max(1,window.innerHeight);
     cx=W*0.5; cy=H*0.5;
-    dpr=Math.min(window.devicePixelRatio||1,1.35);
+    dpr=Math.min(window.devicePixelRatio||1,1.2);
     const width=Math.max(1,Math.round(W*dpr));
     const height=Math.max(1,Math.round(H*dpr));
     if(canvas.width!==width || canvas.height!==height){
@@ -452,45 +475,82 @@ init();
   }
 
   function updateParticles(step){
+    flowTimer+=step/60;
+    if(flowTimer>=0.12){
+      refreshFlowField();
+      flowTimer=0;
+    }
     const blackHoleRadius=28*(pointer.down?1.65:1);
+    const damping=Math.pow(0.988,step);
     for(let i=0;i<N;i++){
-      const flow=curl(px[i],py[i],T);
+      prevX[i]=px[i]; prevY[i]=py[i];
+
+      // Bilinear lookup from the cached Perlin curl field.
+      const gx=px[i]/FLOW_CELL, gy=py[i]/FLOW_CELL;
+      const ix=Math.min(flowCols-2,Math.max(0,gx|0));
+      const iy=Math.min(flowRows-2,Math.max(0,gy|0));
+      const fx=Math.max(0,Math.min(1,gx-ix));
+      const fy=Math.max(0,Math.min(1,gy-iy));
+      const a=iy*flowCols+ix, b=a+1, c=a+flowCols, d=c+1;
+      const flowVx=lerp(lerp(flowX[a],flowX[b],fx),lerp(flowX[c],flowX[d],fx),fy);
+      const flowVy=lerp(lerp(flowY[a],flowY[b],fx),lerp(flowY[c],flowY[d],fx),fy);
+
       const bx=cx-px[i], by=cy-py[i];
       const bd=Math.sqrt(bx*bx+by*by)+1;
       const bg=26000/(bd*bd+3000);
       const mx=pointer.x-px[i], my=pointer.y-py[i];
       const md=Math.sqrt(mx*mx+my*my)+1;
       const mf=pointer.down?14000/(md*md+1200):(pointer.active?3500/(md*md+1400):0);
-      pvx[i]+=(flow.vx*0.7+(bx/bd)*bg+(mx/md)*mf)*step;
-      pvy[i]+=(flow.vy*0.7+(by/bd)*bg+(my/md)*mf)*step;
+      pvx[i]+=(flowVx*0.7+(bx/bd)*bg+(mx/md)*mf)*step;
+      pvy[i]+=(flowVy*0.7+(by/bd)*bg+(my/md)*mf)*step;
       const speed=Math.sqrt(pvx[i]*pvx[i]+pvy[i]*pvy[i]);
       pspd[i]=speed;
       if(speed>5.5){pvx[i]=pvx[i]/speed*5.5;pvy[i]=pvy[i]/speed*5.5;}
-      pvx[i]*=Math.pow(0.988,step);
-      pvy[i]*=Math.pow(0.988,step);
+      pvx[i]*=damping;
+      pvy[i]*=damping;
       px[i]+=pvx[i]*step; py[i]+=pvy[i]*step;
       pl[i]-=0.0012*step;
       if(pl[i]<=0 || bd<blackHoleRadius || px[i]<-30 || px[i]>W+30 || py[i]<-30 || py[i]>H+30){
         spawnParticle(i,true);
+        prevX[i]=px[i]; prevY[i]=py[i];
       }
     }
   }
 
   function drawParticles(){
-    particleData.fill(0);
-    for(let i=0;i<N;i++){
-      const x=Math.floor(px[i]*particleScale), y=Math.floor(py[i]*particleScale);
-      if(x<0 || x>=particleCanvas.width || y<0 || y>=particleCanvas.height) continue;
-      const index=(y*particleCanvas.width+x)*4;
-      const speed=pspd[i];
-      const intensity=pl[i]*(0.45+Math.min(speed/5,1)*0.55);
-      const rgb=hsl((ph[i]+T*30)%360,0.9,0.5+Math.min(speed/5,1)*0.2);
-      particleData[index]=Math.min(255,particleData[index]+rgb[0]*intensity);
-      particleData[index+1]=Math.min(255,particleData[index+1]+rgb[1]*intensity);
-      particleData[index+2]=Math.min(255,particleData[index+2]+rgb[2]*intensity);
-      particleData[index+3]=Math.min(255,particleData[index+3]+intensity*255);
+    const w=particleCanvas.width, h=particleCanvas.height;
+    particleCtx.save();
+    // Fade the offscreen layer instead of rebuilding a full ImageData buffer.
+    particleCtx.globalCompositeOperation="destination-out";
+    particleCtx.fillStyle="rgba(0,0,0,0.18)";
+    particleCtx.fillRect(0,0,w,h);
+    particleCtx.globalCompositeOperation="lighter";
+    particleCtx.lineCap="round";
+    particleCtx.lineJoin="round";
+    const colors=[
+      "rgba(65,205,255,.56)",
+      "rgba(75,145,255,.58)",
+      "rgba(132,112,255,.56)",
+      "rgba(192,105,255,.52)",
+      "rgba(255,110,195,.48)",
+      "rgba(255,190,125,.44)"
+    ];
+    for(let bin=0;bin<colors.length;bin++){
+      particleCtx.beginPath();
+      for(let i=0;i<N;i++){
+        const hue=(ph[i]+T*30)%360;
+        if(Math.min(5,(hue/60)|0)!==bin) continue;
+        const x=px[i]*particleScale, y=py[i]*particleScale;
+        const ox=prevX[i]*particleScale, oy=prevY[i]*particleScale;
+        particleCtx.moveTo(ox,oy);
+        particleCtx.lineTo(x,y);
+      }
+      particleCtx.strokeStyle=colors[bin];
+      particleCtx.lineWidth=0.85+(bin%2)*0.25;
+      particleCtx.stroke();
     }
-    particleCtx.putImageData(particleImage,0,0);
+    particleCtx.restore();
+
     ctx.save();
     ctx.globalCompositeOperation="screen";
     ctx.imageSmoothingEnabled=true;
@@ -685,9 +745,14 @@ init();
   }
 
   function renderFrame(now, staticFrame){
-    const dt=last?Math.min((now-last)/1000,0.04):1/60;
-    last=now;
-    const step=Math.max(0.2,Math.min(dt*60,2.4));
+    // A stable 30 FPS ceiling avoids trying to repaint this full-screen scene at 60 FPS.
+    if(!staticFrame && lastFrame && now-lastFrame<1000/30){
+      raf=requestAnimationFrame(function(next){renderFrame(next,false);});
+      return;
+    }
+    const dt=last?Math.min((now-last)/1000,0.05):1/30;
+    last=now; lastFrame=now;
+    const step=Math.max(0.35,Math.min(dt*60,3));
     if(!staticFrame){
       T+=dt;
       updateParticles(step);
