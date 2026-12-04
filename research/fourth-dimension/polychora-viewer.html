@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4D Polychora Viewer</title>
+
+<!--
+  ============================================================================
+  4D POLYCHORA VIEWER — single-file WebGL app (Three.js r160 + lil-gui, via CDN)
+  ============================================================================
+  What it does
+    • Builds the six regular convex 4-polytopes (5-cell, tesseract, 16-cell,
+      24-cell, 120-cell, 600-cell) from their exact coordinates, derives edges
+      and polygonal 2-faces automatically, and rotates them in all six 4D planes.
+    • Method A  "4D perspective (shadow) projection":  x' = x / (d - w)  (same for y, z)
+    • Method B  "3D hyperplane slice at w = c": edge/hyperplane intersections joined
+      through the 2-faces → the true wireframe of the 3D cross-section polyhedron.
+
+  File layout
+    1. <style> / markup        HUD, error overlay, lil-gui theme
+    2. importmap               Three.js + lil-gui from jsDelivr (pinned versions)
+    3. PART 1  (pure math)     Vector4, Matrix4D, polytope factory, projection, slicing
+    4. PART 2  (application)   scene, post-processing, GUI, interaction, render loop
+
+  Conventions
+    • Coordinates are (x, y, z, w). The 4D camera sits on the +w axis at distance d
+      and looks toward -w, so points with larger w are NEARER and appear bigger.
+    • Rotation in plane "AB" by +θ turns axis A toward axis B (row-major matrices,
+      column vectors:  v' = M v).  XY, YZ, XZ are ordinary 3D rotations; XW, YW, ZW
+      are the three "true 4D" rotations that move points through the w axis.
+    • Every preset is scaled to circumradius R = 2, so w always lies in [-2, 2].
+  ============================================================================
+-->
+
+<style>
+  :root { color-scheme: dark; --bg: #05060b; --ink: #d9e0f7; --dim: #8b95b8; --accent: #5ad1ff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+    font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  canvas { display: block; outline: none; }
+
+  /* soft vignette above the canvas (purely cosmetic) */
+  #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .55) 100%); }
+
+  /* heads-up display (bottom-left) */
+  #hud { position: fixed; left: 16px; bottom: 14px; right: 16px; max-width: 680px; z-index: 2;
+    pointer-events: none; user-select: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
+  #hud h1 { margin: 0 0 3px; font-size: 11px; font-weight: 600; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--accent); }
+  #hud .shape { font-size: 20px; font-weight: 650; letter-spacing: .01em; }
+  #hud .line { opacity: .92; font-variant-numeric: tabular-nums; }
+  #hud .hint { margin-top: 8px; color: var(--dim); font-size: 12px; line-height: 1.7; }
+  #hud kbd { font: inherit; font-size: 11px; padding: 0 5px; border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 4px; background: rgba(255, 255, 255, .06); color: var(--ink); }
+  @media (max-width: 640px) { #hud .hint { display: none; } #hud .shape { font-size: 17px; } }
+
+  /* shown when WebGL / the CDN modules are unavailable */
+  #fatal { position: fixed; inset: 0; z-index: 20; display: none; place-items: center; padding: 24px;
+    text-align: center; background: rgba(5, 6, 11, .97); }
+  #fatal.show { display: grid; }
+  #fatal .box { max-width: 560px; }
+  #fatal h2 { margin: 0 0 10px; font-size: 22px; color: #ff9c8a; }
+  #fatal p { margin: 0; color: var(--dim); font-size: 14px; }
+
+  /* lil-gui theme (CSS custom properties documented by lil-gui) */
+  .lil-gui.root {
+    --background-color: rgba(11, 13, 22, .88); --title-background-color: #080a12;
+    --widget-color: #1f2435; --hover-color: #2a3150; --focus-color: #36406a;
+    --number-color: #5ad1ff; --string-color: #b5f06a; --text-color: #d9e0f7;
+    --font-size: 12px; --widget-height: 22px; --name-width: 44%;
+    backdrop-filter: blur(6px); border-radius: 8px; overflow: hidden; }
+  .lil-gui.autoPlace { top: 12px; right: 12px; max-height: calc(100% - 24px); z-index: 5; }
+</style>
+
+<script>
+  /* Replaces a blank page with a readable message. Called by the module code or the watchdog below. */
+  window.__showFatal = function (title, detail) {
+    var el = document.getElementById('fatal');
+    if (!el) return;
+    el.querySelector('h2').textContent = title;
+    el.querySelector('p').textContent = detail || '';
+    el.classList.add('show');
+  };
+</script>
+</head>
+
+<body>
+  <div id="vignette"></div>
+
+  <div id="hud">
+    <h1>4D Polychora Viewer</h1>
+    <div class="shape" id="hudShape">Loading…</div>
+    <div class="line" id="hudCounts"></div>
+    <div class="line" id="hudMode"></div>
+    <div class="hint">
+      <kbd>drag</kbd> orbit · <kbd>wheel</kbd> zoom · <kbd>right-drag</kbd> pan<br>
+      <kbd>Shift</kbd>+<kbd>drag</kbd> rotate in 4D (+<kbd>Alt</kbd> for ZW) ·
+      <kbd>Space</kbd> pause · <kbd>M</kbd> method · <kbd>1</kbd>–<kbd>6</kbd> shape · <kbd>H</kbd> hide panel
+    </div>
+  </div>
+
+  <div id="fatal"><div class="box"><h2></h2><p></p></div></div>
+
+  <!-- The import map must come before the first module script. Versions are pinned. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.21.0/dist/lil-gui.esm.min.js"
+    }
+  }
+  </script>
+
+  <script type="module" onerror="window.__showFatal('Could not load Three.js', 'The CDN modules failed to load. Check your internet connection (cdn.jsdelivr.net must be reachable) and use a current Chrome, Edge, Firefox or Safari.')">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import GUI from 'lil-gui';
+
+/* @@MATH-BEGIN */
+/* ==========================================================================
+ * PART 1 — PURE 4D MATH  (no DOM, no WebGL: unit-testable in plain Node)
+ * ======================================================================== */
+
+/* --------------------------------------------------------------------------
+ * 1.1  Vector4
+ * ------------------------------------------------------------------------ */
+class Vector4 {
+  constructor(x = 0, y = 0, z = 0, w = 0) { this.x = x; this.y = y; this.z = z; this.w = w; }
+
+  set(x, y, z, w) { this.x = x; this.y = y; this.z = z; this.w = w; return this; }
+  clone() { return new Vector4(this.x, this.y, this.z, this.w); }
+  copy(v) { return this.set(v.x, v.y, v.z, v.w); }
+
+  add(v) { this.x += v.x; this.y += v.y; this.z += v.z; this.w += v.w; return this; }
+  sub(v) { this.x -= v.x; this.y -= v.y; this.z -= v.z; this.w -= v.w; return this; }
+  multiplyScalar(s) { this.x *= s; this.y *= s; this.z *= s; this.w *= s; return this; }
+
+  dot(v) { return this.x * v.x + this.y * v.y + this.z * v.z + this.w * v.w; }
+  lengthSq() { return this.dot(this); }
+  length() { return Math.sqrt(this.lengthSq()); }
+  distanceTo(v) { return Math.hypot(this.x - v.x, this.y - v.y, this.z - v.z, this.w - v.w); }
+  normalize() { return this.multiplyScalar(1 / (this.length() || 1)); }
+
+  lerp(v, t) {
+    this.x += (v.x - this.x) * t; this.y += (v.y - this.y) * t;
+    this.z += (v.z - this.z) * t; this.w += (v.w - this.w) * t;
+    return this;
+  }
+
+  /** In-place  this = M · this  (M is a Matrix4D). */
+  applyMatrix4D(m) { return m.transformVector(this); }
+
+  /**
+   * 4D → 3D perspective ("shadow") projection for a camera at (0,0,0,d) looking down -w:
+   *     (x, y, z) ↦ scale · (x, y, z) / (d − w)
+   * `scale = 1` is the literal formula; `scale = d` keeps the w = 0 hyperplane at unit scale.
+   * Only valid for w < d (points in front of the 4D camera).
+   */
+  projectPerspective(d, scale = 1, out = { x: 0, y: 0, z: 0 }) {
+    const k = scale / (d - this.w);
+    out.x = this.x * k; out.y = this.y * k; out.z = this.z * k;
+    return out;
+  }
+
+  toArray(a = [], o = 0) { a[o] = this.x; a[o + 1] = this.y; a[o + 2] = this.z; a[o + 3] = this.w; return a; }
+  fromArray(a, o = 0) { return this.set(a[o], a[o + 1], a[o + 2], a[o + 3]); }
+}
+
+/* --------------------------------------------------------------------------
+ * 1.2  Matrix4D — 4×4 matrix, row-major Float64Array, element (r,c) = e[4r + c]
+ * ------------------------------------------------------------------------ */
+
+/** Axis index pairs for the six independent planes of rotation in 4D. */
+const ROTATION_PLANES = Object.freeze({
+  XY: [0, 1], YZ: [1, 2], XZ: [0, 2],   // the three ordinary 3D rotations
+  XW: [0, 3], YW: [1, 3], ZW: [2, 3],   // the three rotations that involve the 4th axis
+});
+const PLANE_ORDER = Object.freeze(['XY', 'YZ', 'XZ', 'XW', 'YW', 'ZW']);
+
+const _mulScratch = new Float64Array(16);
+
+class Matrix4D {
+  constructor() { this.e = new Float64Array(16); this.identity(); }
+
+  identity() { this.e.fill(0); this.e[0] = this.e[5] = this.e[10] = this.e[15] = 1; return this; }
+  copy(m) { this.e.set(m.e); return this; }
+  clone() { return new Matrix4D().copy(this); }
+
+  /** this = a · b   (safe when `this` is a or b) */
+  multiplyMatrices(a, b) {
+    const A = a.e, B = b.e, T = _mulScratch;
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        T[4 * r + c] = A[4 * r] * B[c] + A[4 * r + 1] * B[4 + c] + A[4 * r + 2] * B[8 + c] + A[4 * r + 3] * B[12 + c];
+      }
+    }
+    this.e.set(T);
+    return this;
+  }
+  multiply(m) { return this.multiplyMatrices(this, m); }      // this = this · m
+  premultiply(m) { return this.multiplyMatrices(m, this); }   // this = m · this
+
+  /**
+   * Rotation by `angle` (radians) in one of the six coordinate planes.
+   * For plane "AB" (axis indices i, j):  M[i][i] = M[j][j] = cos,  M[i][j] = −sin,  M[j][i] = +sin.
+   * A positive angle turns the first-named axis toward the second (XW: +x → +w).
+   */
+  setRotation(plane, angle) {
+    const axes = ROTATION_PLANES[plane];
+    if (!axes) throw new Error('Unknown rotation plane: ' + plane);
+    const i = axes[0], j = axes[1], c = Math.cos(angle), s = Math.sin(angle), e = this.identity().e;
+    e[4 * i + i] = c; e[4 * i + j] = -s;
+    e[4 * j + i] = s; e[4 * j + j] = c;
+    return this;
+  }
+  static rotation(plane, angle) { return new Matrix4D().setRotation(plane, angle); }
+
+  /** In-place v = M v for a Vector4. */
+  transformVector(v) {
+    const e = this.e, x = v.x, y = v.y, z = v.z, w = v.w;
+    v.x = e[0] * x + e[1] * y + e[2] * z + e[3] * w;
+    v.y = e[4] * x + e[5] * y + e[6] * z + e[7] * w;
+    v.z = e[8] * x + e[9] * y + e[10] * z + e[11] * w;
+    v.w = e[12] * x + e[13] * y + e[14] * z + e[15] * w;
+    return v;
+  }
+
+  /** Bulk transform of packed [x,y,z,w, …] arrays (allocation-free; src may equal dst). */
+  transformArray(src, dst, count) {
+    const e = this.e;
+    const e0 = e[0], e1 = e[1], e2 = e[2], e3 = e[3], e4 = e[4], e5 = e[5], e6 = e[6], e7 = e[7];
+    const e8 = e[8], e9 = e[9], e10 = e[10], e11 = e[11], e12 = e[12], e13 = e[13], e14 = e[14], e15 = e[15];
+    for (let i = 0, o = 0; i < count; i++, o += 4) {
+      const x = src[o], y = src[o + 1], z = src[o + 2], w = src[o + 3];
+      dst[o] = e0 * x + e1 * y + e2 * z + e3 * w;
+      dst[o + 1] = e4 * x + e5 * y + e6 * z + e7 * w;
+      dst[o + 2] = e8 * x + e9 * y + e10 * z + e11 * w;
+      dst[o + 3] = e12 * x + e13 * y + e14 * z + e15 * w;
+    }
+    return dst;
+  }
+
+  /**
+   * Modified Gram–Schmidt on the rows. Rotations composed over many frames slowly lose
+   * orthonormality through round-off; calling this once per frame removes the drift.
+   */
+  orthonormalize() {
+    const e = this.e;
+    for (let r = 0; r < 4; r++) {
+      for (let p = 0; p < r; p++) {
+        let d = 0;
+        for (let c = 0; c < 4; c++) d += e[4 * r + c] * e[4 * p + c];
+        for (let c = 0; c < 4; c++) e[4 * r + c] -= d * e[4 * p + c];
+      }
+      let n = 0;
+      for (let c = 0; c < 4; c++) n += e[4 * r + c] * e[4 * r + c];
+      n = 1 / Math.sqrt(n);
+      for (let c = 0; c < 4; c++) e[4 * r + c] *= n;
+    }
+    return this;
+  }
+
+  /** 4×4 determinant via 2×2 minors (Laplace expansion on row pairs). */
+  determinant() {
+    const m = this.e;
+    const s0 = m[0] * m[5] - m[4] * m[1], s1 = m[0] * m[6] - m[4] * m[2], s2 = m[0] * m[7] - m[4] * m[3];
+    const s3 = m[1] * m[6] - m[5] * m[2], s4 = m[1] * m[7] - m[5] * m[3], s5 = m[2] * m[7] - m[6] * m[3];
+    const c5 = m[10] * m[15] - m[14] * m[11], c4 = m[9] * m[15] - m[13] * m[11], c3 = m[9] * m[14] - m[13] * m[10];
+    const c2 = m[8] * m[15] - m[12] * m[11], c1 = m[8] * m[14] - m[12] * m[10], c0 = m[8] * m[13] - m[12] * m[9];
+    return s0 * c5 - s1 * c4 + s2 * c3 + s3 * c2 - s4 * c1 + s5 * c0;
+  }
+
+  /** max |M·Mᵀ − I| : 0 for a perfect rotation/reflection. */
+  orthonormalityError() {
+    const e = this.e;
+    let worst = 0;
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        let d = 0;
+        for (let k = 0; k < 4; k++) d += e[4 * r + k] * e[4 * c + k];
+        worst = Math.max(worst, Math.abs(d - (r === c ? 1 : 0)));
+      }
+    }
+    return worst;
+  }
+}
+
+/**
+ * Advance an orientation matrix R by one time step with independent angular velocities
+ * (rad/s) in each of the six planes.
+ *
+ * 4D rotations in different planes do NOT commute, so "rotate XW then ZW" ≠ "ZW then XW".
+ * The exact simultaneous motion is exp((Σ ω_p J_p)·dt); we approximate it with a symmetric
+ * (Strang) splitting  G1(h)…G6(h)·G6(h)…G1(h)  with h = dt/2, which is second-order accurate,
+ * and left-multiply it onto R (rotation about fixed screen-space axes, no gimbal lock).
+ */
+const _stepM = new Matrix4D();
+const _planeM = new Matrix4D();
+function advanceOrientation(R, speeds, dt) {
+  const h = 0.5 * dt;
+  _stepM.identity();
+  for (let i = 0; i < 6; i++) {
+    const a = speeds[PLANE_ORDER[i]] * h;
+    if (a !== 0) _stepM.multiply(_planeM.setRotation(PLANE_ORDER[i], a));
+  }
+  for (let i = 5; i >= 0; i--) {
+    const a = speeds[PLANE_ORDER[i]] * h;
+    if (a !== 0) _stepM.multiply(_planeM.setRotation(PLANE_ORDER[i], a));
+  }
+  R.premultiply(_stepM);
+  return R.orthonormalize();
+}
+
+/* --------------------------------------------------------------------------
+ * 1.3  Polychoron factory
+ *      Exact coordinate sets → de-duplicated vertices → edges (= minimal pairwise distance)
+ *      → polygonal 2-faces (= planar k-cycles of the edge graph).
+ * ------------------------------------------------------------------------ */
+const PHI = (1 + Math.sqrt(5)) / 2;   // golden ratio
+const SQRT5 = Math.sqrt(5);
+const RADIUS = 2;                     // every preset is scaled to this circumradius
+
+/** Expected combinatorics, used for the HUD and as a built-in self-test. */
+const POLYCHORON_SPECS = {
+  cell5:     { label: '5-cell (pentachoron)', schlafli: '{3,3,3}', V: 5,   E: 10,   F: 10,   C: 5,   cellName: 'tetrahedral',  faceSize: 3, degree: 4,  edgeFaces: 3 },
+  tesseract: { label: 'Tesseract (8-cell)',   schlafli: '{4,3,3}', V: 16,  E: 32,   F: 24,   C: 8,   cellName: 'cubic',        faceSize: 4, degree: 4,  edgeFaces: 3 },
+  cell24:    { label: '24-cell',              schlafli: '{3,4,3}', V: 24,  E: 96,   F: 96,   C: 24,  cellName: 'octahedral',   faceSize: 3, degree: 8,  edgeFaces: 3 },
+  cell16:    { label: '16-cell',              schlafli: '{3,3,4}', V: 8,   E: 24,   F: 32,   C: 16,  cellName: 'tetrahedral',  faceSize: 3, degree: 6,  edgeFaces: 4 },
+  cell120:   { label: '120-cell',             schlafli: '{5,3,3}', V: 600, E: 1200, F: 720,  C: 120, cellName: 'dodecahedral', faceSize: 5, degree: 4,  edgeFaces: 3 },
+  cell600:   { label: '600-cell',             schlafli: '{3,3,5}', V: 120, E: 720,  F: 1200, C: 600, cellName: 'tetrahedral',  faceSize: 3, degree: 12, edgeFaces: 5 },
+};
+
+/** The 24 permutations of the four coordinate positions, each tagged with its parity. */
+const PERMUTATIONS_4 = (() => {
+  const all = [];
+  const rec = (prefix, rest) => {
+    if (!rest.length) { all.push(prefix); return; }
+    rest.forEach((v, i) => rec([...prefix, v], rest.filter((_, k) => k !== i)));
+  };
+  rec([], [0, 1, 2, 3]);
+  return all.map((p) => {
+    let inversions = 0;
+    for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) if (p[a] > p[b]) inversions++;
+    return { p, even: inversions % 2 === 0 };
+  });
+})();
+
+/** Order-insensitive de-duplication of 4-tuples (keyed on coordinates rounded to 1e-6). */
+class VertexSet {
+  constructor() { this.map = new Map(); }
+  add(v) {
+    const key = v.map((x) => Math.round(x * 1e6)).join(',');   // −0 stringifies as "0"
+    if (!this.map.has(key)) this.map.set(key, v);
+  }
+  get list() { return [...this.map.values()]; }
+}
+
+/** Add every ± sign pattern of the non-zero entries of `base`. */
+function addSignVariants(set, base) {
+  const nz = [0, 1, 2, 3].filter((i) => base[i] !== 0);
+  for (let mask = 0; mask < (1 << nz.length); mask++) {
+    const v = base.slice();
+    nz.forEach((idx, bit) => { if (mask & (1 << bit)) v[idx] = -v[idx]; });
+    set.add(v);
+  }
+}
+/** Add all (or only the EVEN) coordinate permutations of `base`, each with all sign patterns. */
+function addPermutations(set, base, evenOnly) {
+  for (const { p, even } of PERMUTATIONS_4) {
+    if (evenOnly && !even) continue;
+    addSignVariants(set, p.map((src) => base[src]));
+  }
+}
+
+/** Canonical vertex sets (any common scale; they are rescaled to RADIUS afterwards). */
+const VERTEX_GENERATORS = {
+  // regular simplex: 4 vertices of a tetrahedron at w = −1/√5 plus the apex at w = 4/√5
+  cell5() {
+    const a = 1 / SQRT5;
+    return [[1, 1, 1, -a], [1, -1, -1, -a], [-1, 1, -1, -a], [-1, -1, 1, -a], [0, 0, 0, 4 * a]];
+  },
+  tesseract() { const s = new VertexSet(); addSignVariants(s, [1, 1, 1, 1]); return s.list; },
+  cell16() { const s = new VertexSet(); addPermutations(s, [1, 0, 0, 0], false); return s.list; },
+  cell24() { const s = new VertexSet(); addPermutations(s, [1, 1, 0, 0], false); return s.list; },
+  cell600() {
+    const s = new VertexSet();
+    addSignVariants(s, [0.5, 0.5, 0.5, 0.5]);                       // 16
+    addPermutations(s, [1, 0, 0, 0], false);                        // 8
+    addPermutations(s, [PHI / 2, 0.5, 1 / (2 * PHI), 0], true);     // 96 (even permutations only)
+    return s.list;
+  },
+  cell120() {
+    const s = new VertexSet(), ip = 1 / PHI, ip2 = 1 / (PHI * PHI), p2 = PHI * PHI;
+    addPermutations(s, [0, 0, 2, 2], false);          // 24
+    addPermutations(s, [1, 1, 1, SQRT5], false);      // 64
+    addPermutations(s, [ip2, PHI, PHI, PHI], false);  // 64
+    addPermutations(s, [ip, ip, ip, p2], false);      // 64
+    addPermutations(s, [0, ip2, 1, p2], true);        // 96  (even permutations only)
+    addPermutations(s, [0, ip, PHI, SQRT5], true);    // 96  (even permutations only)
+    addPermutations(s, [ip, 1, PHI, 2], true);        // 192 (even permutations only)
+    return s.list;
+  },
+};
+
+/**
+ * All k-cycles of the edge graph whose vertices are coplanar (for k = 3 every cycle is planar).
+ * Each cycle is reported once, starting at its smallest vertex index.
+ */
+function findPolygonFaces(vertices, vertexCount, adj, edgeIndex, k, edgeLength) {
+  const faces = [];
+  const path = new Array(k);
+  const onPath = new Uint8Array(vertexCount);
+  const tol = 1e-6 * edgeLength;
+
+  const isPlanar = () => {
+    if (k === 3) return true;
+    const P = (i) => path[i] * 4;
+    const o = P(0);
+    // orthonormal frame (u1,u2) of the plane spanned by the first three vertices
+    const d1 = [0, 0, 0, 0], d2 = [0, 0, 0, 0];
+    for (let c = 0; c < 4; c++) { d1[c] = vertices[P(1) + c] - vertices[o + c]; d2[c] = vertices[P(2) + c] - vertices[o + c]; }
+    const n1 = Math.hypot(...d1);
+    const u1 = d1.map((x) => x / n1);
+    const proj = u1.reduce((s, x, c) => s + x * d2[c], 0);
+    const r2 = d2.map((x, c) => x - proj * u1[c]);
+    const n2 = Math.hypot(...r2);
+    if (n2 < tol) return false;
+    const u2 = r2.map((x) => x / n2);
+    for (let i = 3; i < k; i++) {
+      const q = [0, 0, 0, 0];
+      for (let c = 0; c < 4; c++) q[c] = vertices[P(i) + c] - vertices[o + c];
+      const a = q.reduce((s, x, c) => s + x * u1[c], 0), b = q.reduce((s, x, c) => s + x * u2[c], 0);
+      let res = 0;
+      for (let c = 0; c < 4; c++) { const r = q[c] - a * u1[c] - b * u2[c]; res += r * r; }
+      if (Math.sqrt(res) > tol) return false;
+    }
+    return true;
+  };
+
+  const extend = (depth) => {
+    const last = path[depth - 1];
+    if (depth === k) {
+      // close the cycle; require path[1] < path[k-1] so each cycle is counted once (not once per direction)
+      if (edgeIndex.has(last * vertexCount + path[0]) && path[1] < path[k - 1] && isPlanar()) faces.push(path.slice());
+      return;
+    }
+    for (const n of adj[last]) {
+      if (n <= path[0] || onPath[n]) continue;    // path[0] is the smallest index in the cycle
+      path[depth] = n; onPath[n] = 1;
+      extend(depth + 1);
+      onPath[n] = 0;
+    }
+  };
+  for (let s = 0; s < vertexCount; s++) { path[0] = s; onPath[s] = 1; extend(1); onPath[s] = 0; }
+  return faces;
+}
+
+const _polyCache = new Map();
+/** Build (and memoise) a polychoron: { vertices, edges, faceEdges, counts, … }. */
+function getPolychoron(key) {
+  if (_polyCache.has(key)) return _polyCache.get(key);
+  const spec = POLYCHORON_SPECS[key];
+  if (!spec) throw new Error('Unknown polychoron: ' + key);
+
+  // 1. vertices, rescaled to circumradius RADIUS
+  const raw = VERTEX_GENERATORS[key]();
+  const V = raw.length;
+  const scale = RADIUS / Math.hypot(...raw[0]);
+  const vertices = new Float64Array(4 * V);
+  raw.forEach((v, i) => { for (let c = 0; c < 4; c++) vertices[4 * i + c] = v[c] * scale; });
+
+  // 2. edges = vertex pairs at the minimal pairwise distance
+  const dist2 = (i, j) => {
+    let s = 0;
+    for (let c = 0; c < 4; c++) { const d = vertices[4 * i + c] - vertices[4 * j + c]; s += d * d; }
+    return s;
+  };
+  let minD2 = Infinity;
+  for (let i = 0; i < V; i++) for (let j = i + 1; j < V; j++) minD2 = Math.min(minD2, dist2(i, j));
+  const edgeList = [];
+  for (let i = 0; i < V; i++) for (let j = i + 1; j < V; j++) if (Math.abs(dist2(i, j) - minD2) < 1e-6 * minD2) edgeList.push(i, j);
+  const E = edgeList.length / 2;
+  const edgeLength = Math.sqrt(minD2);
+
+  const adj = Array.from({ length: V }, () => []);
+  const edgeIndex = new Map();
+  for (let e = 0; e < E; e++) {
+    const a = edgeList[2 * e], b = edgeList[2 * e + 1];
+    adj[a].push(b); adj[b].push(a);
+    edgeIndex.set(a * V + b, e); edgeIndex.set(b * V + a, e);
+  }
+
+  // 3. polygonal 2-faces, stored as lists of EDGE indices (that is what slicing needs)
+  const k = spec.faceSize;
+  const faceVerts = findPolygonFaces(vertices, V, adj, edgeIndex, k, edgeLength);
+  const faceEdges = new Uint16Array(faceVerts.length * k);
+  const faceVertices = new Uint16Array(faceVerts.length * k);
+  faceVerts.forEach((cycle, f) => {
+    for (let j = 0; j < k; j++) {
+      faceVertices[f * k + j] = cycle[j];
+      faceEdges[f * k + j] = edgeIndex.get(cycle[j] * V + cycle[(j + 1) % k]);
+    }
+  });
+
+  const poly = {
+    key, label: spec.label, schlafli: spec.schlafli, cellCount: spec.C, cellName: spec.cellName,
+    faceSize: k, radius: RADIUS, edgeLength,
+    vertexCount: V, edgeCount: E, faceCount: faceVerts.length,
+    vertices, edges: Uint16Array.from(edgeList), faceEdges, faceVertices,
+  };
+  _polyCache.set(key, poly);
+  return poly;
+}
+
+/** Combinatorial + metric self-check of a built polychoron against POLYCHORON_SPECS. */
+function verifyPolychoron(poly) {
+  const spec = POLYCHORON_SPECS[poly.key], V = poly.vertexCount, k = poly.faceSize;
+  const degree = new Int32Array(V), perEdge = new Int32Array(poly.edgeCount);
+  for (let e = 0; e < poly.edgeCount; e++) { degree[poly.edges[2 * e]]++; degree[poly.edges[2 * e + 1]]++; }
+  for (let f = 0; f < poly.faceCount; f++) for (let j = 0; j < k; j++) perEdge[poly.faceEdges[f * k + j]]++;
+  let radiusErr = 0, edgeErr = 0;
+  for (let i = 0; i < V; i++) radiusErr = Math.max(radiusErr, Math.abs(Math.hypot(poly.vertices[4 * i], poly.vertices[4 * i + 1], poly.vertices[4 * i + 2], poly.vertices[4 * i + 3]) - RADIUS));
+  for (let e = 0; e < poly.edgeCount; e++) {
+    const a = poly.edges[2 * e], b = poly.edges[2 * e + 1];
+    edgeErr = Math.max(edgeErr, Math.abs(Math.hypot(...[0, 1, 2, 3].map((c) => poly.vertices[4 * a + c] - poly.vertices[4 * b + c])) - poly.edgeLength));
+  }
+  const range = (arr) => [Math.min(...arr), Math.max(...arr)];
+  const row = { key: poly.key, V, E: poly.edgeCount, F: poly.faceCount, degree: range(degree), facesPerEdge: range(perEdge), radiusErr, edgeErr };
+  row.ok = V === spec.V && row.E === spec.E && row.F === spec.F
+    && row.degree[0] === spec.degree && row.degree[1] === spec.degree
+    && row.facesPerEdge[0] === spec.edgeFaces && row.facesPerEdge[1] === spec.edgeFaces
+    && radiusErr < 1e-9 && edgeErr < 1e-9;
+  return row;
+}
+
+/* --------------------------------------------------------------------------
+ * 1.4  Per-frame pipelines (typed arrays only; nothing is allocated per frame)
+ * ------------------------------------------------------------------------ */
+const MAX_VERTICES = 600;    // 120-cell
+const MAX_EDGES = 1200;      // 120-cell
+const MAX_SEGMENTS = 1200;   // ≥ edges (projection) and ≥ faces (slice; 600-cell has 1200 triangles)
+
+function createLineBuffer() {
+  return { pos: new Float32Array(6 * MAX_SEGMENTS), col: new Float32Array(6 * MAX_SEGMENTS), count: 0 };
+}
+function createWorkspace() {
+  return {
+    rot: new Float64Array(4 * MAX_VERTICES),    // rotated 4D vertices
+    vpos: new Float32Array(3 * MAX_VERTICES),   // projected 3D vertex positions
+    vcol: new Float32Array(3 * MAX_VERTICES),   // per-vertex gradient colour
+    vt: new Float32Array(MAX_VERTICES),         // normalised depth 0 (far, w = −R) … 1 (near, w = +R)
+    vscale: new Float32Array(MAX_VERTICES),     // d / (d − w): relative size cue for vertex spheres
+    vvis: new Uint8Array(MAX_VERTICES),         // 1 = in front of the 4D near plane
+    ex: new Float64Array(MAX_EDGES), ey: new Float64Array(MAX_EDGES), ez: new Float64Array(MAX_EDGES),
+    ecross: new Uint8Array(MAX_EDGES),          // 1 = edge straddles the slicing hyperplane
+    pts: { pos: new Float32Array(3 * MAX_EDGES), t: new Float32Array(MAX_EDGES), count: 0 },   // section vertices
+  };
+}
+
+/** Colour lookup table: Float32Array(3·n) of LINEAR RGB; `stops` are linear-RGB triples. */
+function buildLUT(stops, gain = 1, n = 256) {
+  const lut = new Float32Array(3 * n), segs = stops.length - 1;
+  for (let i = 0; i < n; i++) {
+    const t = (i / (n - 1)) * segs, s = Math.min(Math.floor(t), segs - 1), f = t - s;
+    for (let c = 0; c < 3; c++) lut[3 * i + c] = gain * (stops[s][c] + (stops[s + 1][c] - stops[s][c]) * f);
+  }
+  return lut;
+}
+function lutColor(lut, t, dst, o) {
+  const n = (lut.length / 3) | 0;
+  let i = Math.round(t * (n - 1));
+  if (!(i > 0)) i = 0; else if (i > n - 1) i = n - 1;   // also catches NaN
+  i *= 3;
+  dst[o] = lut[i]; dst[o + 1] = lut[i + 1]; dst[o + 2] = lut[i + 2];
+}
+
+/**
+ * METHOD A — perspective projection of every edge.
+ *   x' = s·x/(d − w), y' = s·y/(d − w), z' = s·z/(d − w)      (s = d keeps w = 0 at unit scale)
+ * Edges crossing the 4D near plane w = d − near are clipped there (so nothing flips behind the
+ * camera); a perspective map sends straight segments to straight segments, so only the
+ * endpoints need projecting. `ws.rot` must already hold the rotated vertices.
+ * opts: { d, near, scale, radius, lut }.  Returns the number of segments written to `out`.
+ */
+function projectEdges(poly, ws, opts, out) {
+  const d = opts.d, near = opts.near, scale = opts.scale, R = opts.radius, lut = opts.lut;
+  const rot = ws.rot, edges = poly.edges, V = poly.vertexCount, E = poly.edgeCount;
+  const wLimit = d - near, inv2R = 0.5 / R;
+  const vpos = ws.vpos, vcol = ws.vcol, vt = ws.vt, vis = ws.vvis, vscale = ws.vscale;
+
+  for (let i = 0; i < V; i++) {
+    const w = rot[4 * i + 3], t = (w + R) * inv2R;
+    vt[i] = t;
+    lutColor(lut, t, vcol, 3 * i);
+    if (w < wLimit) {
+      const den = d - w, k = scale / den;
+      vpos[3 * i] = rot[4 * i] * k; vpos[3 * i + 1] = rot[4 * i + 1] * k; vpos[3 * i + 2] = rot[4 * i + 2] * k;
+      vscale[i] = d / den;
+      vis[i] = 1;
+    } else vis[i] = 0;
+  }
+
+  const pos = out.pos, col = out.col;
+  let n = 0;
+  for (let e = 0; e < E; e++) {
+    const a = edges[2 * e], b = edges[2 * e + 1], va = vis[a], vb = vis[b];
+    if (!(va | vb)) continue;                         // both endpoints behind the camera
+    const o = 6 * n;
+    if (va && vb) {
+      pos[o] = vpos[3 * a]; pos[o + 1] = vpos[3 * a + 1]; pos[o + 2] = vpos[3 * a + 2];
+      pos[o + 3] = vpos[3 * b]; pos[o + 4] = vpos[3 * b + 1]; pos[o + 5] = vpos[3 * b + 2];
+      col[o] = vcol[3 * a]; col[o + 1] = vcol[3 * a + 1]; col[o + 2] = vcol[3 * a + 2];
+      col[o + 3] = vcol[3 * b]; col[o + 4] = vcol[3 * b + 1]; col[o + 5] = vcol[3 * b + 2];
+    } else {
+      // one endpoint (i) is visible, the other (j) is at/behind the near plane → clip at w = wLimit
+      const i = va ? a : b, j = va ? b : a;
+      const wi = rot[4 * i + 3], wj = rot[4 * j + 3];
+      const t = (wLimit - wi) / (wj - wi), kc = scale / near;
+      pos[o] = vpos[3 * i]; pos[o + 1] = vpos[3 * i + 1]; pos[o + 2] = vpos[3 * i + 2];
+      pos[o + 3] = (rot[4 * i] + t * (rot[4 * j] - rot[4 * i])) * kc;
+      pos[o + 4] = (rot[4 * i + 1] + t * (rot[4 * j + 1] - rot[4 * i + 1])) * kc;
+      pos[o + 5] = (rot[4 * i + 2] + t * (rot[4 * j + 2] - rot[4 * i + 2])) * kc;
+      col[o] = vcol[3 * i]; col[o + 1] = vcol[3 * i + 1]; col[o + 2] = vcol[3 * i + 2];
+      lutColor(lut, (wLimit + R) * inv2R, col, o + 3);
+    }
+    const dx = pos[o + 3] - pos[o], dy = pos[o + 4] - pos[o + 1], dz = pos[o + 5] - pos[o + 2];
+    if (dx * dx + dy * dy + dz * dz > 1e-10) n++;     // drop zero-length segments (edges parallel to w)
+  }
+  out.count = n;
+  return n;
+}
+
+/**
+ * METHOD B — cross-section of the polychoron by the hyperplane  w = c  (in the rotated frame).
+ *
+ *  1. Each edge whose endpoints lie on opposite sides gives one section VERTEX:
+ *         P = A + t (B − A),   t = (c − w_A) / (w_B − w_A).
+ *     "Side" is `w >= c`, i.e. the plane is treated as lying infinitesimally below c, so
+ *     vertices exactly ON the plane are handled consistently (no double counting, no gaps).
+ *  2. A convex 2-face that is cut by the hyperplane has exactly two straddling edges; the
+ *     segment joining their intersection points is a section EDGE. Faces that are not cut
+ *     contribute nothing. The result is the wireframe of the 3D cross-section polyhedron.
+ * opts: { lut } — every section point has w = c, so a depth gradient is meaningless; colour comes
+ *   from each point's radial distance |P|, normalised to the extent of the current section
+ *   (inner → outer), which stays attached to the geometry as it rotates.
+ * Returns the number of section edges; section vertices are left in ws.pts.
+ */
+function sliceFaces(poly, ws, c, opts, out) {
+  const lut = opts.lut;
+  const rot = ws.rot, edges = poly.edges, E = poly.edgeCount, F = poly.faceCount, k = poly.faceSize, faceEdges = poly.faceEdges;
+  const ex = ws.ex, ey = ws.ey, ez = ws.ez, cross = ws.ecross, pts = ws.pts;
+
+  let np = 0, rMin = Infinity, rMax = 0;
+  for (let e = 0; e < E; e++) {
+    const a = edges[2 * e], b = edges[2 * e + 1];
+    const wa = rot[4 * a + 3], wb = rot[4 * b + 3];
+    if ((wa >= c) !== (wb >= c)) {
+      const t = (c - wa) / (wb - wa);                 // wb ≠ wa because the endpoints straddle c
+      const x = rot[4 * a] + t * (rot[4 * b] - rot[4 * a]);
+      const y = rot[4 * a + 1] + t * (rot[4 * b + 1] - rot[4 * a + 1]);
+      const z = rot[4 * a + 2] + t * (rot[4 * b + 2] - rot[4 * a + 2]);
+      ex[e] = x; ey[e] = y; ez[e] = z; cross[e] = 1;
+      pts.pos[3 * np] = x; pts.pos[3 * np + 1] = y; pts.pos[3 * np + 2] = z;
+      const r = Math.sqrt(x * x + y * y + z * z);
+      pts.t[np] = r;
+      if (r < rMin) rMin = r;
+      if (r > rMax) rMax = r;
+      np++;
+    } else cross[e] = 0;
+  }
+  pts.count = np;
+  const rSpan = rMax - rMin, rInv = rSpan > 1e-6 ? 1 / rSpan : 0;      // rInv = 0 → all points equidistant → mid colour
+  for (let i = 0; i < np; i++) pts.t[i] = rInv ? (pts.t[i] - rMin) * rInv : 0.5;
+
+  const pos = out.pos, col = out.col;
+  let n = 0;
+  for (let f = 0; f < F; f++) {
+    let e1 = -1, e2 = -1, hits = 0;
+    for (let j = 0, base = f * k; j < k; j++) {
+      const e = faceEdges[base + j];
+      if (cross[e]) { hits++; if (e1 < 0) e1 = e; else e2 = e; }
+    }
+    if (hits !== 2) continue;
+    const o = 6 * n;
+    pos[o] = ex[e1]; pos[o + 1] = ey[e1]; pos[o + 2] = ez[e1];
+    pos[o + 3] = ex[e2]; pos[o + 4] = ey[e2]; pos[o + 5] = ez[e2];
+    const dx = pos[o + 3] - pos[o], dy = pos[o + 4] - pos[o + 1], dz = pos[o + 5] - pos[o + 2];
+    if (dx * dx + dy * dy + dz * dz <= 1e-10) continue;   // coincident points (vertex exactly on the plane)
+    const r0 = Math.sqrt(pos[o] * pos[o] + pos[o + 1] * pos[o + 1] + pos[o + 2] * pos[o + 2]);
+    const r1 = Math.sqrt(pos[o + 3] * pos[o + 3] + pos[o + 4] * pos[o + 4] + pos[o + 5] * pos[o + 5]);
+    lutColor(lut, rInv ? (r0 - rMin) * rInv : 0.5, col, o);
+    lutColor(lut, rInv ? (r1 - rMin) * rInv : 0.5, col, o + 3);
+    n++;
+  }
+  out.count = n;
+  return n;
+}
+/* @@MATH-END */
+
+/* ==========================================================================
+ * PART 2 — APPLICATION  (Three.js scene, post-processing, GUI, interaction)
+ * ======================================================================== */
+
+/* --------------------------------------------------------------------------
+ * 2.1  Options exposed in the GUI
+ * ------------------------------------------------------------------------ */
+const SHAPES = {
+  'Tesseract (8-cell)': 'tesseract',
+  '5-cell (pentachoron)': 'cell5',
+  '24-cell': 'cell24',
+  '16-cell': 'cell16',
+  '120-cell': 'cell120',
+  '600-cell': 'cell600',
+};
+const SHAPE_KEYS = Object.values(SHAPES);               // keyboard 1…6
+const METHODS = {
+  'A · 4D perspective': 'perspective',        // shadow projection  x/(d−w)
+  'B · 3D slice  (w = c)': 'slice',           // hyperplane cross-section
+};
+/** W-depth palettes: first stop = far side (w = −R), last stop = near side (w = +R). */
+const PALETTES = {
+  'Aurora': ['#2748ff', '#22e0c8', '#fff27a'],
+  'Plasma': ['#4b1fa8', '#ff3d8b', '#ffd36b'],
+  'Ocean / Ember': ['#1a63ff', '#e6f3ff', '#ff6a1a'],
+  'Neon': ['#00e5ff', '#8a5cff', '#ff2bd6'],
+  'Ice': ['#1b2f8f', '#69b4ff', '#ffffff'],
+};
+const NEAR_CLIP = 0.05;                                  // 4D near-plane distance in front of the camera
+const UI_PLANE_ORDER = ['XW', 'YW', 'ZW', 'XY', 'YZ', 'XZ'];
+
+const params = {
+  shape: 'tesseract',
+  method: 'perspective',
+
+  // 4D camera / slicing
+  focalDistance: 4.0,          // d_w
+  normalizeScale: true,        // multiply the projection by d so w = 0 keeps unit scale
+  sliceW: 0.0,                 // hyperplane position c
+  sweepSlice: false,
+  sweepSpeed: 0.12,            // cycles per second
+  ghost: true,                 // faint perspective "shadow" behind the slice
+
+  // 4D rotation
+  paused: false,
+  globalSpeed: 1.0,
+  speeds: { XY: 0.0, YZ: 0.0, XZ: 0.12, XW: 0.45, YW: 0.2, ZW: 0.3 },   // rad/s per plane
+  drag4D: false,
+
+  // edges
+  autoBalance: true,           // dense shapes (120-cell, 600-cell) get thinner, dimmer lines and gentler bloom
+  useGradient: true,
+  palette: 'Aurora',
+  edgeColor: '#7fe7ff',
+  edgeWidth: 2.4,
+  edgeOpacity: 0.95,
+  edgeBrightness: 1.0,
+  additive: true,
+
+  // vertex spheres
+  showVertices: true,
+  vertexSize: 0.075,           // sphere radius as a fraction of the edge length
+  scaleSpheresByDepth: true,
+  vertexColorMode: 'Match edges',
+  vertexColor: '#ffffff',
+  vertexBrightness: 1.3,
+
+  // bloom
+  bloom: true,
+  bloomStrength: 0.7,
+  bloomRadius: 0.5,
+  bloomThreshold: 0.12,
+
+  // scene
+  background: '#05060b',
+  autoRotate: false,
+  autoRotateSpeed: 1.0,
+};
+
+const state = {
+  poly: getPolychoron(params.shape),
+  density: 1,                  // look-balancing factor in (0, 1]; 1 for sparse shapes (see updateDensity)
+  orientation: new Matrix4D(),
+  ws: createWorkspace(),
+  main: createLineBuffer(),
+  ghost: createLineBuffer(),
+  lutEdge: null, lutVertex: null,
+  lutDirty: true,
+  sweepPhase: 0,
+  fps: 60,
+  hudStamp: 0,
+};
+
+/* --------------------------------------------------------------------------
+ * 2.2  Renderer, post-processing chain, camera
+ * ------------------------------------------------------------------------ */
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+} catch (err) {
+  window.__showFatal('WebGL is not available', 'This page needs a browser with WebGL 2 enabled. (' + err.message + ')');
+  throw err;
+}
+const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+renderer.setPixelRatio(pixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.NoToneMapping;             // OutputPass applies this + the sRGB conversion
+document.body.appendChild(renderer.domElement);
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  window.__showFatal('WebGL context lost', 'The GPU context was reset. Reload the page to continue.');
+});
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(params.background);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.05, 200);
+camera.position.set(0, 1.4, 9);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;                          // needs controls.update() every frame (done in the loop)
+controls.dampingFactor = 0.07;
+controls.minDistance = 2.5;
+controls.maxDistance = 40;
+
+// Multisampled half-float target → anti-aliased lines even though we render through the composer.
+const composerTarget = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
+  type: THREE.HalfFloatType,
+  samples: Math.min(4, renderer.capabilities.maxSamples || 0),
+});
+const composer = new EffectComposer(renderer, composerTarget);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), params.bloomStrength, params.bloomRadius, params.bloomThreshold);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
+/* --------------------------------------------------------------------------
+ * 2.3  Scene objects: fat lines (edges) + instanced spheres (vertices)
+ * ------------------------------------------------------------------------ */
+const lineMaterial = new LineMaterial({
+  color: 0xffffff, linewidth: params.edgeWidth,         // linewidth is in CSS pixels (see resolution below)
+  vertexColors: true, transparent: true, opacity: params.edgeOpacity,
+  depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const ghostMaterial = new LineMaterial({
+  color: 0x8fa6ff, linewidth: 1.2, transparent: true, opacity: 0.13, depthWrite: false,
+});
+
+/**
+ * LineSegments2 keeps a reference to the Float32Array we pass in (no copy), so each frame we
+ * rewrite that array in place, flag the interleaved buffer, and set geometry.instanceCount
+ * to the number of live segments. No GPU buffers are reallocated.
+ */
+function makeLines(buffer, material, withColors) {
+  const geometry = new LineSegmentsGeometry();
+  geometry.setPositions(buffer.pos);
+  if (withColors) geometry.setColors(buffer.col);
+  geometry.instanceCount = 0;
+  const lines = new LineSegments2(geometry, material);
+  lines.frustumCulled = false;                          // the bounding sphere is only computed once
+  scene.add(lines);
+  return lines;
+}
+const edgeLines = makeLines(state.main, lineMaterial, true);
+const ghostLines = makeLines(state.ghost, ghostMaterial, false);
+ghostLines.renderOrder = -1;
+
+function uploadLines(lines, buffer) {
+  const geometry = lines.geometry;
+  geometry.attributes.instanceStart.data.needsUpdate = true;    // start & end share one interleaved buffer
+  if (geometry.attributes.instanceColorStart) geometry.attributes.instanceColorStart.data.needsUpdate = true;
+  geometry.instanceCount = buffer.count;
+}
+
+const sphereMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }), MAX_EDGES);
+sphereMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+sphereMesh.setColorAt(0, new THREE.Color(1, 1, 1));    // allocates instanceColor so the shader variant includes it
+sphereMesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+sphereMesh.frustumCulled = false;
+sphereMesh.count = 0;
+scene.add(sphereMesh);
+
+/* --------------------------------------------------------------------------
+ * 2.4  Colour tables
+ * ------------------------------------------------------------------------ */
+const toLinear = (css) => { const c = new THREE.Color(css); return [c.r, c.g, c.b]; };   // sRGB hex → linear working space
+function rebuildLUTs() {
+  const stops = PALETTES[params.palette].map(toLinear);
+  const edgeSolid = toLinear(params.edgeColor), vertexSolid = toLinear(params.vertexColor);
+  const dens = state.density;                            // dense shapes overlap many additive lines → dim them
+  state.lutEdge = buildLUT(params.useGradient ? stops : [edgeSolid, edgeSolid], params.edgeBrightness * Math.pow(dens, 0.8));
+  state.lutVertex = buildLUT(params.vertexColorMode === 'Solid color' ? [vertexSolid, vertexSolid] : stops, params.vertexBrightness * Math.sqrt(dens));
+  state.lutDirty = false;
+}
+
+/**
+ * The 120-cell (1200 edges) and 600-cell (720 edges) overlap so many additive lines that the
+ * default style turns them into a white blob. `density` shrinks line width, brightness and bloom
+ * with the edge count: 1 up to ~90 edges (everything up to the 24-cell), ≈0.27 for the 120-cell.
+ */
+function updateDensity() {
+  state.density = params.autoBalance ? Math.min(1, Math.sqrt(90 / state.poly.edgeCount)) : 1;
+  state.lutDirty = true;
+}
+
+/* --------------------------------------------------------------------------
+ * 2.5  HUD
+ * ------------------------------------------------------------------------ */
+const hudShape = document.getElementById('hudShape');
+const hudCounts = document.getElementById('hudCounts');
+const hudMode = document.getElementById('hudMode');
+
+function updateHudShape() {
+  const p = state.poly;
+  hudShape.textContent = p.label + '  ' + p.schlafli;
+  hudCounts.textContent = `${p.vertexCount} vertices · ${p.edgeCount} edges · ${p.faceCount} faces · ${p.cellCount} ${p.cellName} cells`;
+}
+function updateHudMode(now) {
+  if (now - state.hudStamp < 200) return;               // refresh at ~5 Hz
+  state.hudStamp = now;
+  const fps = Math.round(state.fps);
+  hudMode.textContent = params.method === 'perspective'
+    ? `Perspective projection · d = ${params.focalDistance.toFixed(2)} · ${state.main.count} edges drawn · ${fps} fps`
+    : `Hyperplane slice · w = ${params.sliceW.toFixed(3)} · section: ${state.ws.pts.count} vertices, ${state.main.count} edges · ${fps} fps`;
+}
+
+/* --------------------------------------------------------------------------
+ * 2.6  GUI (lil-gui)
+ * ------------------------------------------------------------------------ */
+function setShape(key) {
+  state.poly = getPolychoron(key);
+  params.shape = key;
+  updateDensity();
+  updateHudShape();
+}
+function setMethod(method) {
+  params.method = method;
+  const slice = method === 'slice';
+  [cSlice, cSweep, cSweepSpeed, cGhost].forEach((c) => c.disable(!slice));
+  state.hudStamp = 0;
+}
+
+const actions = {
+  resetOrientation() { state.orientation.identity(); },
+  randomizeSpeeds() { for (const p of PLANE_ORDER) params.speeds[p] = +(Math.random() * 2 - 1).toFixed(2); },
+  zeroSpeeds() { for (const p of PLANE_ORDER) params.speeds[p] = 0; },
+  resetCamera() { camera.position.set(0, 1.4, 9); controls.target.set(0, 0, 0); controls.update(); },
+};
+
+const gui = new GUI({ title: '4D controls', width: 310 });
+if (window.innerWidth < 640) gui.close();
+const dirtyLUT = () => { state.lutDirty = true; };
+
+const fShape = gui.addFolder('Shape & method');
+fShape.add(params, 'shape', SHAPES).name('Polychoron').listen().onChange(setShape);
+fShape.add(params, 'method', METHODS).name('Render method').listen().onChange(setMethod);
+
+const fCam = gui.addFolder('4D camera & slice');
+fCam.add(params, 'focalDistance', 1.5, 20, 0.01).name('Focal distance d_w');
+fCam.add(params, 'normalizeScale').name('Keep w=0 scale (×d)');
+const cSlice = fCam.add(params, 'sliceW', -RADIUS, RADIUS, 0.001).name('Slice position w').listen();
+const cSweep = fCam.add(params, 'sweepSlice').name('Sweep slice');
+const cSweepSpeed = fCam.add(params, 'sweepSpeed', 0.02, 1, 0.01).name('Sweep speed (Hz)');
+const cGhost = fCam.add(params, 'ghost').name('Ghost projection');
+
+const fRot = gui.addFolder('4D rotation (rad / s)');
+for (const plane of UI_PLANE_ORDER) fRot.add(params.speeds, plane, -2, 2, 0.01).name(plane + ' plane').listen();
+fRot.add(params, 'globalSpeed', 0, 3, 0.01).name('Speed multiplier');
+fRot.add(params, 'paused').name('Pause (Space)').listen();
+fRot.add(params, 'drag4D').name('Drag rotates in 4D');
+fRot.add(actions, 'resetOrientation').name('Reset orientation');
+fRot.add(actions, 'randomizeSpeeds').name('Randomize speeds');
+fRot.add(actions, 'zeroSpeeds').name('Zero all speeds');
+
+const fStyle = gui.addFolder('Style');
+fStyle.add(params, 'autoBalance').name('Auto-balance dense shapes').onChange(updateDensity);
+const fEdges = fStyle.addFolder('Edges');
+fEdges.add(params, 'edgeWidth', 0.5, 8, 0.1).name('Line width (px)');
+fEdges.add(params, 'edgeOpacity', 0.05, 1, 0.01).name('Opacity');
+fEdges.add(params, 'edgeBrightness', 0.2, 3, 0.01).name('Brightness').onChange(dirtyLUT);
+fEdges.add(params, 'additive').name('Additive glow blending');
+const fColors = fStyle.addFolder('W-depth colours');
+fColors.add(params, 'useGradient').name('W-depth gradient').onChange(dirtyLUT);
+fColors.add(params, 'palette', Object.keys(PALETTES)).name('Palette').onChange(dirtyLUT);
+fColors.addColor(params, 'edgeColor').name('Solid edge colour').onChange(dirtyLUT);
+const fVerts = fStyle.addFolder('Vertex spheres');
+fVerts.add(params, 'showVertices').name('Show spheres');
+fVerts.add(params, 'vertexSize', 0.01, 0.2, 0.001).name('Size (× edge length)');
+fVerts.add(params, 'scaleSpheresByDepth').name('Scale by 4D depth');
+fVerts.add(params, 'vertexColorMode', ['Match edges', 'Solid color']).name('Colour mode').onChange(dirtyLUT);
+fVerts.addColor(params, 'vertexColor').name('Solid colour').onChange(dirtyLUT);fVerts.add(params, 'vertexBrightness', 0.2, 4, 0.01).name('Brightness').onChange(dirtyLUT);
+const fBloom = fStyle.addFolder('Bloom');
+fBloom.add(params, 'bloom').name('Edge bloom');
+fBloom.add(params, 'bloomStrength', 0, 3, 0.01).name('Strength');
+fBloom.add(params, 'bloomRadius', 0, 1.5, 0.01).name('Radius');
+fBloom.add(params, 'bloomThreshold', 0, 1, 0.01).name('Threshold');
+const fScene = fStyle.addFolder('Scene');
+fScene.addColor(params, 'background').name('Background').onChange((v) => scene.background.set(v));
+fScene.add(params, 'autoRotate').name('Auto-orbit camera');
+fScene.add(params, 'autoRotateSpeed', 0.1, 6, 0.1).name('Orbit speed');
+fScene.add(actions, 'resetCamera').name('Reset camera');
+[fEdges, fVerts, fBloom, fScene].forEach((f) => f.close());
+
+/* --------------------------------------------------------------------------
+ * 2.7  Interaction: keyboard, Shift+drag 4D rotation, resize
+ * ------------------------------------------------------------------------ */
+let guiVisible = true;
+window.addEventListener('keydown', (e) => {
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (key === ' ') { e.preventDefault(); params.paused = !params.paused; }
+  else if (key === 'm') setMethod(params.method === 'perspective' ? 'slice' : 'perspective');
+  else if (key === 'h') { guiVisible = !guiVisible; gui.show(guiVisible); }
+  else if (key >= '1' && key <= String(SHAPE_KEYS.length)) setShape(SHAPE_KEYS[+key - 1]);
+});
+
+// Hold Shift (or enable "Drag rotates in 4D") and drag: horizontal → XW, vertical → YW; with Alt: horizontal → ZW.
+// The listener runs in the capture phase on window, so it can disable OrbitControls
+// before OrbitControls' own pointerdown handler checks `controls.enabled`.
+const drag = { active: false, id: -1, x: 0, y: 0 };
+const _dragA = new Matrix4D(), _dragB = new Matrix4D();
+window.addEventListener('pointerdown', (e) => {
+  if (e.target !== renderer.domElement || e.button !== 0) return;
+  if (params.drag4D === e.shiftKey) return;              // Shift inverts the "Drag rotates in 4D" setting
+  controls.enabled = false;
+  drag.active = true; drag.id = e.pointerId; drag.x = e.clientX; drag.y = e.clientY;
+  try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) { /* not critical */ }
+}, true);
+window.addEventListener('pointermove', (e) => {
+  if (!drag.active || e.pointerId !== drag.id) return;
+  const k = 0.008, dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
+  drag.x = e.clientX; drag.y = e.clientY;
+  _dragA.setRotation(e.altKey ? 'ZW' : 'XW', dx);
+  _dragB.setRotation('YW', -dy);
+  _dragA.multiply(_dragB);
+  state.orientation.premultiply(_dragA).orthonormalize();
+});
+const endDrag = (e) => { if (drag.active && e.pointerId === drag.id) { drag.active = false; controls.enabled = true; } };
+window.addEventListener('pointerup', endDrag, true);
+window.addEventListener('pointercancel', endDrag, true);
+
+function onResize() {
+  const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight), aspect = w / h;
+  renderer.setSize(w, h);
+  composer.setSize(w, h);                                // takes CSS pixels; the composer applies the pixel ratio itself
+  lineMaterial.resolution.set(w, h);                     // LineMaterial measures linewidth in these units
+  ghostMaterial.resolution.set(w, h);
+  camera.aspect = aspect;
+  // keep ~±2.9 world units visible horizontally at the default distance: portrait screens get a wider FOV
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.max(Math.tan(THREE.MathUtils.degToRad(22.5)), 0.32 / aspect)));
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', onResize);
+
+/* --------------------------------------------------------------------------
+ * 2.8  Per-frame update
+ * ------------------------------------------------------------------------ */
+function writeSpheres() {
+  const { poly, ws } = state;
+  const m = sphereMesh.instanceMatrix.array, c = sphereMesh.instanceColor.array;
+  const base = params.vertexSize * poly.edgeLength;
+  let n = 0;
+  if (params.method === 'perspective') {
+    for (let i = 0; i < poly.vertexCount; i++) {
+      if (!ws.vvis[i]) continue;
+      const s = base * (params.scaleSpheresByDepth ? ws.vscale[i] : 1), o = 16 * n;
+      m[o] = s; m[o + 5] = s; m[o + 10] = s; m[o + 15] = 1;
+      m[o + 12] = ws.vpos[3 * i]; m[o + 13] = ws.vpos[3 * i + 1]; m[o + 14] = ws.vpos[3 * i + 2];
+      lutColor(state.lutVertex, ws.vt[i], c, 3 * n);
+      n++;
+    }
+  } else {
+    const pts = ws.pts, sb = base * 0.65;                // section points are edge crossings, not polytope vertices → smaller markers
+    for (let i = 0; i < pts.count; i++) {
+      const o = 16 * n;
+      m[o] = sb; m[o + 5] = sb; m[o + 10] = sb; m[o + 15] = 1;
+      m[o + 12] = pts.pos[3 * i]; m[o + 13] = pts.pos[3 * i + 1]; m[o + 14] = pts.pos[3 * i + 2];
+      lutColor(state.lutVertex, pts.t[i], c, 3 * n);
+      n++;
+    }
+  }
+  sphereMesh.count = n;
+  sphereMesh.instanceMatrix.needsUpdate = true;
+  sphereMesh.instanceColor.needsUpdate = true;
+}
+
+// scratch objects reused every frame, so the render loop allocates nothing
+const scaledSpeeds = { XY: 0, YZ: 0, XZ: 0, XW: 0, YW: 0, ZW: 0 };
+const projectionOpts = { d: 4, near: NEAR_CLIP, scale: 4, radius: RADIUS, lut: null };
+const sliceOpts = { lut: null };
+
+const clock = new THREE.Clock();
+let firstFrame = true;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const rawDt = clock.getDelta();
+  const dt = Math.min(0.05, rawDt);                      // clamp: a background tab must not cause a huge jump
+  if (rawDt > 0) state.fps += (1 / rawDt - state.fps) * 0.05;   // the FPS readout uses the unclamped frame time
+  if (state.lutDirty) rebuildLUTs();
+
+  // 1. orientation: integrate the six angular velocities
+  if (!params.paused) {
+    for (let i = 0; i < 6; i++) scaledSpeeds[PLANE_ORDER[i]] = params.speeds[PLANE_ORDER[i]] * params.globalSpeed;
+    advanceOrientation(state.orientation, scaledSpeeds, dt);
+  }
+  if (params.sweepSlice && params.method === 'slice' && !params.paused) {
+    state.sweepPhase += dt * params.sweepSpeed * Math.PI * 2;
+    params.sliceW = Math.sin(state.sweepPhase) * RADIUS * 0.98;
+  }
+
+  // 2. rotate the 4D vertices and build the line segments for the selected method
+  const { poly, ws } = state, d = params.focalDistance, scale = params.normalizeScale ? d : 1;
+  state.orientation.transformArray(poly.vertices, ws.rot, poly.vertexCount);
+  projectionOpts.d = d; projectionOpts.scale = scale; projectionOpts.lut = state.lutEdge;
+  sliceOpts.lut = state.lutEdge;
+  if (params.method === 'perspective') {
+    projectEdges(poly, ws, projectionOpts, state.main);
+    state.ghost.count = 0;
+  } else {
+    sliceFaces(poly, ws, params.sliceW, sliceOpts, state.main);
+    if (params.ghost) projectEdges(poly, ws, projectionOpts, state.ghost); else state.ghost.count = 0;
+  }
+  uploadLines(edgeLines, state.main);
+  uploadLines(ghostLines, state.ghost);
+  if (params.showVertices) writeSpheres(); else sphereMesh.count = 0;
+
+  // 3. style (density = 1 unless "Auto-balance dense shapes" is on and the shape has many edges)
+  const dens = state.density;
+  lineMaterial.linewidth = params.edgeWidth * Math.max(0.45, dens);
+  lineMaterial.opacity = params.edgeOpacity;
+  lineMaterial.blending = params.additive ? THREE.AdditiveBlending : THREE.NormalBlending;
+  ghostMaterial.opacity = 0.13 * Math.max(0.35, dens);
+  bloomPass.enabled = params.bloom;
+  bloomPass.strength = params.bloomStrength * (0.45 + 0.55 * dens);
+  bloomPass.radius = params.bloomRadius;
+  bloomPass.threshold = params.bloomThreshold + 0.3 * (1 - dens);
+  controls.autoRotate = params.autoRotate;
+  controls.autoRotateSpeed = params.autoRotateSpeed;
+
+  // 4. draw
+  controls.update();
+  composer.render();
+  updateHudMode(now || performance.now());
+  if (firstFrame) { firstFrame = false; window.__polychoraReady = true; }
+}
+
+/* --------------------------------------------------------------------------
+ * 2.9  Boot + debugging hooks
+ * ------------------------------------------------------------------------ */
+/** Run from the console: polychoraSelfTest() → table of counts vs. the theoretical values. */
+window.polychoraSelfTest = () => {
+  const rows = Object.keys(POLYCHORON_SPECS).map((k) => verifyPolychoron(getPolychoron(k)));
+  console.table(rows);
+  return rows;
+};
+window.__polychora = { params, state, gui, scene, camera, controls, renderer, composer, setShape, setMethod, Matrix4D, Vector4 };
+
+updateDensity();
+rebuildLUTs();
+updateHudShape();
+setMethod(params.method);
+onResize();
+requestAnimationFrame(frame);
+  </script>
+
+  <!-- Watchdog: if the modules never started (blocked CDN, very old browser) say so instead of showing nothing. -->
+  <script>
+    setTimeout(function () {
+      if (!window.__polychoraReady) {
+        window.__showFatal('The viewer did not start',
+          'Three.js could not be loaded from cdn.jsdelivr.net, or this browser lacks WebGL 2 / import-map support. Check your connection and use a current Chrome, Edge, Firefox or Safari.');
+      }
+    }, 15000);
+  </script>
+</body>
+</html>
