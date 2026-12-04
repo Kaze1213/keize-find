@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="t d">
+<title id="t">Four-dimensional hypercube projection</title><desc id="d">A luminous blue wireframe tesseract projected as nested cubes connected by edges.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#e6efff"/></linearGradient>
+ <linearGradient id="line" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#78a9ff"/><stop offset="1" stop-color="#1559e8"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#4d8fff" stop-opacity=".24"/><stop offset="1" stop-color="#4d8fff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="760" rx="38" fill="url(#bg)"/>
+<circle cx="830" cy="360" r="330" fill="url(#glow)"/>
+<g stroke="#7fa9ed" stroke-opacity=".18" stroke-width="1"><path d="M0 95H1200M0 190H1200M0 285H1200M0 380H1200M0 475H1200M0 570H1200M0 665H1200M95 0V760M190 0V760M285 0V760M380 0V760M475 0V760M570 0V760M665 0V760M760 0V760M855 0V760M950 0V760M1045 0V760M1140 0V760"/></g>
+<g fill="none" stroke="url(#line)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M360 250L680 135L985 280L665 395Z M360 250V590L665 735V395 M665 395L985 280V620L665 735 M680 135V475L985 620"/>
+ <path d="M500 320L680 255L845 335L665 400Z M500 320V500L665 580V400 M665 400L845 335V515L665 580 M680 255V435L845 515"/>
+ <path d="M360 250L500 320 M680 135L680 255 M985 280L845 335 M665 395L665 400 M665 735L665 580 M665 395L665 580"/>
+</g>
+<g fill="#fff" stroke="#246bfe" stroke-width="5"><circle cx="360" cy="250" r="10"/><circle cx="680" cy="135" r="10"/><circle cx="985" cy="280" r="10"/><circle cx="665" cy="395" r="10"/><circle cx="500" cy="320" r="8"/><circle cx="680" cy="255" r="8"/><circle cx="845" cy="335" r="8"/><circle cx="665" cy="400" r="8"/></g>
+<g font-family="Arial,sans-serif" fill="#246bfe"><text x="78" y="95" font-size="23" letter-spacing="5" font-weight="700">KEIZE.FIND / RESEARCH 001</text><text x="80" y="680" font-size="22" letter-spacing="3" fill="#71809b">R⁴ → R³ → R²  /  PROJECTION STUDY</text></g>
+</svg>
