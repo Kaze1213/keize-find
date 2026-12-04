@@ -92,6 +92,41 @@ body{padding-left:76px}
 @media(prefers-reduced-motion:reduce){
  .sidebar,.side-link,.side-access,.side-label,.side-brand-name,.side-icon,.content-card h3,.section-top h2,.about-panel h2,.featured-copy h3,.metric strong{transition:none!important}
 }
+
+/* Readability pass: stronger text contrast across the dark theme */
+:root{
+ --ink:#f3f7ff;
+ --muted:#bac7d9;
+ --quiet:#94a8c2;
+}
+body{color:var(--ink)}
+.hero-copy>p,.section-top p,.featured-copy p,.content-card p,.about-panel p,.mbody p{
+ color:#c0ccdd;
+}
+.hero-copy>p{font-size:15px;line-height:1.9}
+.section-top p,.featured-copy p,.about-panel p{font-size:13px}
+.content-card p{font-size:12px;line-height:1.85}
+.hero-footnote,.visual-index{color:#a0b1c8}
+.metric span{color:#adbed3}
+.search::placeholder{color:#a3b5cc;opacity:1}
+.filter{color:#bdc9da}
+.empty{color:#bac7d9;font-size:13px}
+.card-bottom{color:#9aacc4;font-size:10px}
+.site-footer{color:#9aacc4}
+.side-caption{color:#91a6c2}
+.side-link{color:#b5c4d8}
+.side-icon{color:#9eb1ca}
+.side-status{color:#9aadc6}
+.adminrow small{color:#a5b6cd}
+.note{color:#a0b2ca!important}
+.field label{color:#d6e1ef}
+.search,.field input,.field textarea,.field select{color:#f0f6ff}
+.float-label{color:#d4dfed}
+@media(max-width:680px){
+ .hero-copy>p{font-size:14px}
+ .section-top p,.featured-copy p,.about-panel p{font-size:13px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
