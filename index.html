@@ -127,11 +127,12 @@ body{color:var(--ink)}
 }
 
 
-/* Full-page aurora background: soft colour, subdued central intensity */
+/* Full-screen cosmic scene behind all page content */
 #cosmicAuroraBackground{
- position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;
- display:block;pointer-events:none;opacity:.92;
+ position:fixed;inset:0;width:100vw;height:100vh;z-index:0;
+ display:block;pointer-events:none;opacity:1;mix-blend-mode:screen;
 }
+main,.site-footer,.site-header,.adminbar{position:relative;z-index:1}
 .hero{grid-template-columns:minmax(0,1fr);min-height:610px}
 .hero-copy{max-width:820px}
 body:before{
@@ -141,7 +142,7 @@ body:before{
   linear-gradient(180deg,#080d18,#090f1b 60%,#080d18)
 }
 @media(max-width:920px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}}
-@media(prefers-reduced-motion:reduce){#cosmicAuroraBackground{opacity:.62}}
+@media(prefers-reduced-motion:reduce){#cosmicAuroraBackground{opacity:.72}}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -318,106 +319,348 @@ init();
 </script>
 
 <script>
-(function initFullPageAurora(){
+(function initCosmicScene(){
   "use strict";
-  const canvas = document.getElementById("cosmicAuroraBackground");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d", { alpha:true, desynchronized:true });
-  if (!ctx) return;
+  const canvas=document.getElementById("cosmicAuroraBackground");
+  if(!canvas) return;
+  const ctx=canvas.getContext("2d",{alpha:true,desynchronized:true});
+  if(!ctx) return;
 
-  let W=1,H=1,dpr=1,time=0,frame=0,last=0,visible=true;
-  const reducedMotion=!!(window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let W=1,H=1,DPR=1,time=0,last=0,frame=0,visible=true;
+  let hole={x:0,y:0,r:90};
+  let particles=[],meteors=[],shockwaves=[];
+  const pointer={x:-1000,y:-1000,energy:0,active:false};
+  const reduced=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const TAU=Math.PI*2;
 
-  function resize(){
-    W=Math.max(1,window.innerWidth);
-    H=Math.max(1,window.innerHeight);
-    dpr=Math.min(window.devicePixelRatio||1,1.35);
-    const width=Math.max(1,Math.round(W*dpr));
-    const height=Math.max(1,Math.round(H*dpr));
-    if(canvas.width!==width || canvas.height!==height){
-      canvas.width=width;
-      canvas.height=height;
+  // Deterministic permutation table for coherent 2D Perlin-style flow.
+  const permutation=new Uint8Array(512);
+  const seed=Array.from({length:256},(_,i)=>i);
+  for(let i=255;i>0;i--){
+    const j=(i*73+19)%(i+1);
+    const tmp=seed[i];seed[i]=seed[j];seed[j]=tmp;
+  }
+  for(let i=0;i<512;i++) permutation[i]=seed[i&255];
+  function fade(t){return t*t*t*(t*(t*6-15)+10);}
+  function lerp(a,b,t){return a+(b-a)*t;}
+  function grad(hash,x,y){
+    switch(hash&7){
+      case 0:return x+y;
+      case 1:return -x+y;
+      case 2:return x-y;
+      case 3:return -x-y;
+      case 4:return x;
+      case 5:return -x;
+      case 6:return y;
+      default:return -y;
     }
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    draw();
+  }
+  function noise(x,y){
+    const fx=Math.floor(x),fy=Math.floor(y);
+    const X=fx&255,Y=fy&255;
+    const dx=x-fx,dy=y-fy;
+    const u=fade(dx),v=fade(dy);
+    const aa=permutation[permutation[X]+Y];
+    const ab=permutation[permutation[X]+Y+1];
+    const ba=permutation[permutation[X+1]+Y];
+    const bb=permutation[permutation[X+1]+Y+1];
+    return lerp(
+      lerp(grad(aa,dx,dy),grad(ba,dx-1,dy),u),
+      lerp(grad(ab,dx,dy-1),grad(bb,dx-1,dy-1),u),v
+    );
   }
 
-  function draw(){
-    ctx.clearRect(0,0,W,H);
+  function setHole(){
+    const mobile=W<700;
+    hole.x=W*(mobile?.84:.78);
+    hole.y=Math.min(H*.43,Math.max(mobile?245:210,H*.36));
+    hole.r=Math.min(mobile?62:118,Math.max(mobile?44:70,W*(mobile?.095:.083)));
+  }
+  function makeParticle(randomize){
+    const angle=Math.random()*TAU;
+    const distance=randomize?Math.random()*Math.max(W,H):hole.r*(1.5+Math.random()*3.5);
+    const x=randomize?Math.random()*W:hole.x+Math.cos(angle)*distance;
+    const y=randomize?Math.random()*H:hole.y+Math.sin(angle)*distance;
+    return {x,y,px:x,py:y,vx:(Math.random()-.5)*25,vy:(Math.random()-.5)*25,
+      hue:175+Math.random()*145,life:.55+Math.random()*.45,size:.55+Math.random()*1.45};
+  }
+  function seedParticles(){
+    const count=Math.max(150,Math.min(330,Math.floor(W*H/3900)));
+    particles=Array.from({length:count},()=>makeParticle(true));
+  }
+  function resize(){
+    W=Math.max(1,window.innerWidth);H=Math.max(1,window.innerHeight);
+    DPR=Math.min(window.devicePixelRatio||1,1.55);
+    canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    setHole();seedParticles();drawScene(0);
+  }
+
+  function drawAurora(){
     ctx.save();
     ctx.globalCompositeOperation="screen";
     ctx.lineCap="round";
-    ctx.lineJoin="round";
-
-    // Seven slow-moving multicolour aurora ribbons across the entire page.
-    for(let band=0;band<7;band++){
-      const frac=band/7;
-      const hue=(frac*280+time*5.5)%360;
-      const yBase=H*(0.25+frac*0.075)+
-        Math.sin(time*0.19+frac*2.1)*H*0.105;
-      const amplitude=H*(0.045+0.035*Math.sin(time*0.27+frac*1.3));
+    const waves=[
+      {h:188,y:.26,a:.105,s:1.00,w:42},
+      {h:218,y:.33,a:.095,s:.82,w:54},
+      {h:268,y:.40,a:.085,s:1.18,w:46},
+      {h:315,y:.47,a:.075,s:.72,w:38},
+      {h:35,y:.54,a:.065,s:1.34,w:32}
+    ];
+    for(let k=0;k<waves.length;k++){
+      const wave=waves[k],grad=ctx.createLinearGradient(0,H*wave.y-H*.18,W,H*wave.y+H*.18);
+      grad.addColorStop(0,"hsla("+wave.h+",96%,57%,0)");
+      grad.addColorStop(.22,"hsla("+(wave.h+22)+",100%,65%,.09)");
+      grad.addColorStop(.52,"hsla("+(wave.h+76)+",100%,68%,.13)");
+      grad.addColorStop(.79,"hsla("+(wave.h+132)+",100%,62%,.07)");
+      grad.addColorStop(1,"hsla("+(wave.h+175)+",100%,58%,0)");
       ctx.beginPath();
-      let first=true;
-      for(let x=0;x<=W+4;x+=Math.max(3,W/220)){
-        const xf=x/W;
-        const wave=Math.sin(xf*Math.PI*3+time*(0.34+frac*0.14)+frac*5)*amplitude;
-        const detail=Math.sin(xf*Math.PI*7+time*(0.48+frac*0.18))*amplitude*0.24;
-        const y=yBase+wave+detail;
-        if(first){ctx.moveTo(x,y);first=false;}else{ctx.lineTo(x,y);}
+      const segments=150;
+      for(let i=0;i<=segments;i++){
+        const x=(i/segments)*W;
+        const nx=i/segments;
+        const y=H*wave.y
+          +Math.sin(nx*TAU*1.75+time*.27*wave.s+k*1.3)*H*wave.a
+          +Math.sin(nx*TAU*4.4-time*.19*wave.s+k)*H*.018
+          +Math.sin(nx*TAU*8.2+time*.12+k*2)*H*.009;
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
       }
-
-      // Very soft outer haze, avoiding the intense central hotspot from the source file.
-      ctx.strokeStyle="hsla("+hue+",100%,62%,0.005)";
-      ctx.lineWidth=34+band*5;
-      ctx.shadowColor="hsla("+hue+",100%,58%,0.13)";
-      ctx.shadowBlur=10;
-      ctx.stroke();
-
-      // Subtle coloured ribbon. Overall intensity is reduced to keep text readable.
-      ctx.strokeStyle="hsla("+hue+",100%,68%,"+(0.006+frac*0.002)+")";
-      ctx.lineWidth=9+band*2.2;
-      ctx.shadowColor="hsla("+hue+",100%,62%,0.16)";
-      ctx.shadowBlur=6;
-      ctx.stroke();
+      ctx.strokeStyle=grad;ctx.lineWidth=wave.w;ctx.shadowColor="hsla("+wave.h+",100%,62%,.28)";
+      ctx.shadowBlur=25;ctx.globalAlpha=.9;ctx.stroke();
+      ctx.shadowBlur=8;ctx.lineWidth=2.1;ctx.globalAlpha=.45;ctx.stroke();
+    }
+    // A second, very fine ribbon gives the aurora a layered, flowing edge.
+    for(let j=0;j<3;j++){
+      ctx.beginPath();
+      for(let i=0;i<=110;i++){
+        const x=i/110*W,nx=i/110;
+        const y=H*(.23+j*.105)+Math.sin(nx*10+time*.31+j)*H*.075+Math.sin(nx*23-time*.17+j)*H*.014;
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle=["rgba(100,240,255,.17)","rgba(160,118,255,.13)","rgba(255,130,200,.11)"][j];
+      ctx.lineWidth=1.1;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.stroke();
     }
     ctx.restore();
   }
 
-  function tick(now){
-    const dt=last?Math.min((now-last)/1000,0.05):1/60;
-    last=now;
-    time+=dt;
-    draw();
-    if(!reducedMotion && visible && !document.hidden){
-      frame=requestAnimationFrame(tick);
-    }else{
-      frame=0;
+  function drawBlackHole(){
+    const x=hole.x,y=hole.y;
+    const pulse=1+Math.sin(time*1.55)*.022+Math.sin(time*.63)*.012;
+    const r=hole.r*pulse;
+    ctx.save();
+    ctx.globalCompositeOperation="screen";
+
+    const halo=ctx.createRadialGradient(x,y,r*.6,x,y,r*3.25);
+    halo.addColorStop(0,"rgba(0,0,0,0)");
+    halo.addColorStop(.34,"rgba(70,87,255,.09)");
+    halo.addColorStop(.60,"rgba(142,65,255,.095)");
+    halo.addColorStop(.82,"rgba(45,199,255,.055)");
+    halo.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=halo;ctx.beginPath();ctx.arc(x,y,r*3.25,0,TAU);ctx.fill();
+
+    // Broad, tilted plasma ring with a multicolour temperature gradient.
+    ctx.save();ctx.translate(x,y);ctx.rotate(-.18+Math.sin(time*.21)*.018);
+    ctx.scale(1,.34);
+    const disk=ctx.createLinearGradient(-r*2.25,0,r*2.25,0);
+    disk.addColorStop(0,"rgba(75,115,255,0)");
+    disk.addColorStop(.18,"rgba(68,192,255,.72)");
+    disk.addColorStop(.35,"rgba(157,105,255,.92)");
+    disk.addColorStop(.52,"rgba(255,202,141,.96)");
+    disk.addColorStop(.67,"rgba(255,112,177,.86)");
+    disk.addColorStop(.84,"rgba(88,180,255,.62)");
+    disk.addColorStop(1,"rgba(75,115,255,0)");
+    ctx.shadowColor="rgba(131,105,255,.8)";ctx.shadowBlur=30;
+    ctx.strokeStyle=disk;ctx.lineWidth=r*.43;
+    ctx.beginPath();ctx.ellipse(0,0,r*1.78,r*1.78,0,0,TAU);ctx.stroke();
+    ctx.shadowBlur=12;ctx.strokeStyle="rgba(225,220,255,.55)";ctx.lineWidth=r*.075;
+    ctx.beginPath();ctx.ellipse(0,0,r*1.78,r*1.78,0,time*.12,time*.12+Math.PI*1.45);ctx.stroke();
+    // Hot, turbulent streaks rotating around the disk.
+    for(let i=0;i<11;i++){
+      const a=time*(.28+i*.008)+i*TAU/11;
+      ctx.beginPath();ctx.ellipse(0,0,r*(1.55+(i%3)*.12),r*(1.55+(i%3)*.12),0,a,a+.16);
+      ctx.strokeStyle="hsla("+(188+i*15)+",100%,74%,"+(.2+(i%4)*.07)+")";
+      ctx.lineWidth=2+(i%3);ctx.shadowBlur=9;ctx.stroke();
+    }
+    ctx.restore();
+
+    // Event horizon: near-black core with a crisp photon rim.
+    const shadow=ctx.createRadialGradient(x-r*.18,y-r*.16,r*.12,x,y,r*1.18);
+    shadow.addColorStop(0,"#01030a");
+    shadow.addColorStop(.72,"#02040b");
+    shadow.addColorStop(.91,"#050711");
+    shadow.addColorStop(1,"rgba(8,12,28,0)");
+    ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(x,y,r*1.18,0,TAU);ctx.fill();
+    ctx.globalCompositeOperation="source-over";
+    ctx.beginPath();ctx.arc(x,y,r*.94,0,TAU);
+    ctx.fillStyle="#010207";ctx.shadowColor="rgba(125,154,255,.75)";ctx.shadowBlur=16;ctx.fill();
+    ctx.lineWidth=Math.max(1.4,r*.025);ctx.strokeStyle="rgba(197,211,255,.83)";ctx.shadowBlur=18;ctx.stroke();
+
+    // Fine upper photon arc, intentionally brighter than the lower rim.
+    ctx.beginPath();ctx.ellipse(x,y,r*1.03,r*.99,-.12,Math.PI*1.08,Math.PI*1.92);
+    ctx.strokeStyle="rgba(255,222,190,.78)";ctx.lineWidth=Math.max(1.2,r*.018);ctx.shadowColor="#ffb6da";ctx.shadowBlur=17;ctx.stroke();
+    ctx.restore();
+  }
+
+  function spawnMeteor(){
+    const fromLeft=Math.random()<.5;
+    const x=fromLeft?Math.random()*W*.8:W*.72+Math.random()*W*.3;
+    const y=-25+Math.random()*H*.33;
+    const speed=350+Math.random()*390;
+    const angle=.48+Math.random()*.42;
+    meteors.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+      length:55+Math.random()*105,life:1,hue:185+Math.random()*155});
+  }
+  function drawMeteors(dt){
+    if(!reduced){
+      if(Math.random()<dt*.58)spawnMeteor();
+    }
+    for(let i=meteors.length-1;i>=0;i--){
+      const m=meteors[i];
+      m.x+=m.vx*dt;m.y+=m.vy*dt;m.life-=dt*.28;
+      const norm=Math.hypot(m.vx,m.vy)||1,tx=m.x-m.vx/norm*m.length,ty=m.y-m.vy/norm*m.length;
+      const g=ctx.createLinearGradient(m.x,m.y,tx,ty);
+      g.addColorStop(0,"rgba(255,255,255,"+Math.max(0,m.life)+")");
+      g.addColorStop(.15,"hsla("+m.hue+",100%,76%,"+(m.life*.72)+")");
+      g.addColorStop(1,"hsla("+m.hue+",100%,65%,0)");
+      ctx.save();ctx.globalCompositeOperation="screen";ctx.strokeStyle=g;ctx.lineWidth=1.6;
+      ctx.shadowColor="hsla("+m.hue+",100%,70%,.8)";ctx.shadowBlur=13;
+      ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();ctx.restore();
+      if(m.life<=0||m.x<-200||m.x>W+200||m.y>H+200)meteors.splice(i,1);
     }
   }
 
+  function updateParticles(dt){
+    const pull=hole.r*hole.r*4.6;
+    for(let i=0;i<particles.length;i++){
+      const p=particles[i];p.px=p.x;p.py=p.y;
+      const n=noise(p.x*.0018+time*.035,p.y*.0018-time*.026);
+      const angle=n*TAU*1.75+Math.sin(time*.25+p.y*.001)*.4;
+      p.vx+=Math.cos(angle)*44*dt;
+      p.vy+=Math.sin(angle)*44*dt;
+
+      // Gravity plus tangential orbital motion bends the flow around the event horizon.
+      let dx=hole.x-p.x,dy=hole.y-p.y,dist=Math.hypot(dx,dy)+.001;
+      if(dist>hole.r*.98){
+        const force=Math.min(250,pull/(dist*dist+hole.r*2));
+        p.vx+=(dx/dist*force-dy/dist*force*.72)*dt;
+        p.vy+=(dy/dist*force+dx/dist*force*.72)*dt;
+      }
+
+      // Cursor creates a soft local vortex rather than a hard, distracting magnet.
+      if(pointer.energy>.015){
+        dx=pointer.x-p.x;dy=pointer.y-p.y;dist=Math.hypot(dx,dy)+.001;
+        if(dist<190){
+          const f=(1-dist/190)*pointer.energy*105;
+          p.vx+=(-dy/dist*f+dx/dist*f*.2)*dt;
+          p.vy+=(dx/dist*f+dy/dist*f*.2)*dt;
+        }
+      }
+
+      // A click wave pushes nearby particles outward as its front passes.
+      for(let k=0;k<shockwaves.length;k++){
+        const w=shockwaves[k],radius=w.age*520;
+        dx=p.x-w.x;dy=p.y-w.y;dist=Math.hypot(dx,dy)+.001;
+        if(Math.abs(dist-radius)<22&&w.age<.65){
+          const kick=(1-w.age/.65)*105;
+          p.vx+=dx/dist*kick*dt;p.vy+=dy/dist*kick*dt;
+        }
+      }
+
+      const drag=Math.pow(.985,dt*60);
+      p.vx*=drag;p.vy*=drag;
+      const maxSpeed=220,spd=Math.hypot(p.vx,p.vy);
+      if(spd>maxSpeed){p.vx=p.vx/spd*maxSpeed;p.vy=p.vy/spd*maxSpeed;}
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+
+      if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<-60||p.x>W+60||p.y<-60||p.y>H+60||
+         Math.hypot(p.x-hole.x,p.y-hole.y)<hole.r*.78){
+        particles[i]=makeParticle(true);
+      }
+    }
+  }
+  function drawParticles(){
+    ctx.save();ctx.globalCompositeOperation="lighter";ctx.lineCap="round";
+    for(let i=0;i<particles.length;i++){
+      const p=particles[i];
+      const energy=Math.min(1,Math.hypot(p.vx,p.vy)/145);
+      const alpha=.12+energy*.38;
+      const hue=(p.hue+time*5+noise(p.x*.003,p.y*.003)*32)%360;
+      ctx.beginPath();ctx.moveTo(p.px,p.py);ctx.lineTo(p.x,p.y);
+      ctx.strokeStyle="hsla("+hue+",100%,75%,"+alpha+")";
+      ctx.lineWidth=p.size*(.65+energy*.65);ctx.shadowColor="hsla("+hue+",100%,68%,.55)";
+      ctx.shadowBlur=3+energy*7;ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawShockwaves(dt){
+    for(let i=shockwaves.length-1;i>=0;i--){
+      const w=shockwaves[i];w.age+=dt;
+      const progress=w.age/.95;
+      const radius=w.age*520;
+      const alpha=Math.max(0,1-progress);
+      ctx.save();ctx.globalCompositeOperation="screen";
+      ctx.beginPath();ctx.arc(w.x,w.y,radius,0,TAU);
+      ctx.strokeStyle="rgba(103,226,255,"+(alpha*.78)+")";ctx.lineWidth=2.4;
+      ctx.shadowColor="#69e5ff";ctx.shadowBlur=18;ctx.stroke();
+      ctx.beginPath();ctx.arc(w.x,w.y,Math.max(0,radius-13),0,TAU);
+      ctx.strokeStyle="rgba(164,129,255,"+(alpha*.28)+")";ctx.lineWidth=1;ctx.stroke();
+      ctx.restore();
+      if(w.age>.95)shockwaves.splice(i,1);
+    }
+  }
+
+  function drawPointer(){
+    if(pointer.energy<.02)return;
+    ctx.save();ctx.globalCompositeOperation="screen";
+    const radius=19+pointer.energy*13;
+    const glow=ctx.createRadialGradient(pointer.x,pointer.y,0,pointer.x,pointer.y,radius*2.4);
+    glow.addColorStop(0,"rgba(109,229,255,.18)");glow.addColorStop(1,"rgba(109,229,255,0)");
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(pointer.x,pointer.y,radius*2.4,0,TAU);ctx.fill();
+    ctx.beginPath();ctx.arc(pointer.x,pointer.y,radius,0,TAU);
+    ctx.strokeStyle="rgba(133,226,255,"+(.3*pointer.energy)+")";ctx.lineWidth=1;ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawScene(dt){
+    ctx.save();
+    // A translucent fade creates smooth, persistent particle trails.
+    ctx.globalCompositeOperation="source-over";
+    ctx.fillStyle="rgba(5,9,18,.23)";ctx.fillRect(0,0,W,H);
+    drawAurora();
+    drawMeteors(dt);
+    if(dt>0)updateParticles(dt);
+    drawParticles();
+    drawBlackHole();
+    if(dt>0)drawShockwaves(dt);
+    drawPointer();
+    ctx.restore();
+  }
+
+  function tick(now){
+    const dt=last?Math.min((now-last)/1000,.033):1/60;last=now;time+=dt;
+    pointer.energy=Math.max(0,pointer.energy-dt*.46);
+    drawScene(dt);
+    if(!reduced&&visible&&!document.hidden)frame=requestAnimationFrame(tick);
+    else frame=0;
+  }
   function start(){
-    if(reducedMotion){draw();return;}
-    if(!frame && visible && !document.hidden) frame=requestAnimationFrame(tick);
+    if(reduced){drawScene(0);return;}
+    if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(tick);
   }
-  function stop(){
-    if(frame){cancelAnimationFrame(frame);frame=0;}
-  }
-
+  function stop(){if(frame){cancelAnimationFrame(frame);frame=0;}}
   window.addEventListener("resize",resize,{passive:true});
-  document.addEventListener("visibilitychange",function(){
-    if(document.hidden)stop();else start();
+  window.addEventListener("pointermove",function(e){
+    pointer.x=e.clientX;pointer.y=e.clientY;pointer.active=true;pointer.energy=1;
+  },{passive:true});
+  window.addEventListener("pointerleave",function(){pointer.active=false;pointer.energy=0;});
+  window.addEventListener("click",function(e){
+    shockwaves.push({x:e.clientX,y:e.clientY,age:0});
+    if(shockwaves.length>8)shockwaves.shift();
   });
-  if("IntersectionObserver" in window){
-    const observer=new IntersectionObserver(function(entries){
-      visible=!!(entries[0]&&entries[0].isIntersecting);
-      if(visible)start();else stop();
-    },{threshold:0});
-    observer.observe(canvas);
-  }
-
-  resize();
-  start();
-})();</script>
+  document.addEventListener("visibilitychange",function(){if(document.hidden)stop();else start();});
+  resize();start();
+})();
+</script>
 
 </body></html>
