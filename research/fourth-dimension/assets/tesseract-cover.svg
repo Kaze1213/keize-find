@@ -1,18 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="t d">
-<title id="t">Four-dimensional hypercube projection</title><desc id="d">A luminous blue wireframe tesseract projected as nested cubes connected by edges.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">Tesseract in the Midnight Observatory</title><desc id="desc">A luminous cyan and violet wireframe tesseract floats in a deep navy field of coordinate lines.</desc>
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#e6efff"/></linearGradient>
- <linearGradient id="line" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#78a9ff"/><stop offset="1" stop-color="#1559e8"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#4d8fff" stop-opacity=".24"/><stop offset="1" stop-color="#4d8fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1424"/><stop offset=".55" stop-color="#101c32"/><stop offset="1" stop-color="#090f1c"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f8ff"/><stop offset=".48" stop-color="#61e6ff"/><stop offset="1" stop-color="#a38bff"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#4d9dff" stop-opacity=".27"/><stop offset="1" stop-color="#4d9dff" stop-opacity="0"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="1200" height="760" rx="38" fill="url(#bg)"/>
-<circle cx="830" cy="360" r="330" fill="url(#glow)"/>
-<g stroke="#7fa9ed" stroke-opacity=".18" stroke-width="1"><path d="M0 95H1200M0 190H1200M0 285H1200M0 380H1200M0 475H1200M0 570H1200M0 665H1200M95 0V760M190 0V760M285 0V760M380 0V760M475 0V760M570 0V760M665 0V760M760 0V760M855 0V760M950 0V760M1045 0V760M1140 0V760"/></g>
-<g fill="none" stroke="url(#line)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
- <path d="M360 250L680 135L985 280L665 395Z M360 250V590L665 735V395 M665 395L985 280V620L665 735 M680 135V475L985 620"/>
- <path d="M500 320L680 255L845 335L665 400Z M500 320V500L665 580V400 M665 400L845 335V515L665 580 M680 255V435L845 515"/>
- <path d="M360 250L500 320 M680 135L680 255 M985 280L845 335 M665 395L665 400 M665 735L665 580 M665 395L665 580"/>
+<rect width="1200" height="760" rx="30" fill="url(#bg)"/>
+<circle cx="800" cy="370" r="360" fill="url(#halo)"/>
+<g stroke="#6b9bc8" stroke-opacity=".13" stroke-width="1"><path d="M0 95H1200M0 190H1200M0 285H1200M0 380H1200M0 475H1200M0 570H1200M0 665H1200M95 0V760M190 0V760M285 0V760M380 0V760M475 0V760M570 0V760M665 0V760M760 0V760M855 0V760M950 0V760M1045 0V760M1140 0V760"/></g>
+<g fill="none" stroke="url(#edge)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" filter="url(#glow)">
+ <path d="M300 240L620 125L955 280L635 395Z M300 240V580L635 735V395 M635 395L955 280V620L635 735 M620 125V465L955 620"/>
+ <path d="M445 315L620 250L805 335L630 400Z M445 315V495L630 580V400 M630 400L805 335V515L630 580 M620 250V430L805 515"/>
+ <path d="M300 240L445 315 M620 125L620 250 M955 280L805 335 M635 395L630 400 M635 735L630 580 M635 395L630 580"/>
 </g>
-<g fill="#fff" stroke="#246bfe" stroke-width="5"><circle cx="360" cy="250" r="10"/><circle cx="680" cy="135" r="10"/><circle cx="985" cy="280" r="10"/><circle cx="665" cy="395" r="10"/><circle cx="500" cy="320" r="8"/><circle cx="680" cy="255" r="8"/><circle cx="845" cy="335" r="8"/><circle cx="665" cy="400" r="8"/></g>
-<g font-family="Arial,sans-serif" fill="#246bfe"><text x="78" y="95" font-size="23" letter-spacing="5" font-weight="700">KEIZE.FIND / RESEARCH 001</text><text x="80" y="680" font-size="22" letter-spacing="3" fill="#71809b">R⁴ → R³ → R²  /  PROJECTION STUDY</text></g>
+<g fill="#eafcff" stroke="#61e6ff" stroke-width="4"><circle cx="300" cy="240" r="8"/><circle cx="620" cy="125" r="8"/><circle cx="955" cy="280" r="8"/><circle cx="635" cy="395" r="8"/><circle cx="445" cy="315" r="7"/><circle cx="620" cy="250" r="7"/><circle cx="805" cy="335" r="7"/><circle cx="630" cy="400" r="7"/></g>
+<g font-family="Arial,sans-serif" fill="#9fb9d8"><text x="70" y="78" font-size="20" letter-spacing="6" font-weight="700">KEIZE.FIND / RESEARCH 001</text><text x="72" y="700" font-size="18" letter-spacing="3" fill="#7a91ad">R⁴ → R³ → R²  /  FOUR-DIMENSIONAL PROJECTION</text></g>
 </svg>
