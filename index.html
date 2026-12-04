@@ -15,21 +15,12 @@
 .site-header{height:76px;position:sticky;top:0;z-index:30;border-bottom:1px solid rgba(53,77,105,.48);background:rgba(8,13,24,.82);backdrop-filter:blur(22px)}.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;letter-spacing:-.9px;white-space:nowrap}.brand-mark{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;color:#07111a;background:linear-gradient(135deg,var(--cyan),#8b9cff 72%,var(--violet));box-shadow:0 0 28px rgba(97,230,255,.22);font-size:15px}.brand b{color:var(--cyan)}.navlinks{display:flex;align-items:center;gap:30px;color:#a7b5c9;font-size:12px;font-weight:700}.navlinks a{transition:color .18s}.navlinks a:hover{color:var(--cyan)}.nav-actions{display:flex;align-items:center;gap:10px}.eyebrow,.mono{font:10px var(--mono);letter-spacing:1.55px;text-transform:uppercase;color:var(--cyan)}.button{min-height:42px;border:1px solid var(--line2);background:#101a2a;color:var(--ink);border-radius:10px;padding:11px 15px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:11px;font-weight:800;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}.button:hover{transform:translateY(-2px);border-color:#527596;box-shadow:0 10px 26px rgba(0,0,0,.22)}.button.primary{color:#06131d;border:0;background:linear-gradient(110deg,var(--cyan),#8fb5ff);box-shadow:0 8px 28px rgba(75,197,255,.2)}.button.ghost{background:transparent}.button.small{min-height:35px;padding:8px 11px;font-size:10px}.icon{width:16px;height:16px;display:inline-block;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.menu-toggle{display:none;width:42px;height:42px;border:1px solid var(--line2);border-radius:10px;background:#101a2a;align-items:center;justify-content:center;cursor:pointer}
 .hero{padding:88px 0 72px;min-height:610px;display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:48px;position:relative}.hero-copy{position:relative;z-index:2}.hero-kicker{display:inline-flex;align-items:center;gap:10px;padding:8px 11px;border:1px solid rgba(97,230,255,.2);background:rgba(17,35,54,.58);border-radius:100px;color:#9feeff;font:9px var(--mono);letter-spacing:1.15px;text-transform:uppercase}.pulse{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 13px var(--lime)}h1{font-size:clamp(52px,6.6vw,88px);line-height:.99;letter-spacing:-6px;margin:25px 0 22px;font-weight:800;max-width:700px}h1 span{display:block;color:transparent;background:linear-gradient(100deg,var(--cyan) 0%,#90b8ff 54%,var(--violet) 100%);-webkit-background-clip:text;background-clip:text}.hero-copy>p{max-width:560px;color:#9baac0;font-size:14px;line-height:1.95;margin:0}.hero-copy>p strong{color:#e8f3ff;font-weight:700}.hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:30px}.hero-footnote{display:flex;align-items:center;gap:12px;margin-top:34px;color:#71839c;font:9px var(--mono);letter-spacing:1px;text-transform:uppercase}.hero-footnote:before{content:"";width:36px;height:1px;background:var(--line2)}
 .hero-visual{min-height:430px;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:24px}
-.bh-visual{background:radial-gradient(ellipse at 52% 50%,rgba(27,35,74,.32),transparent 52%),linear-gradient(145deg,rgba(8,14,27,.25),rgba(5,10,21,.05))}
-.bh-visual .visual-grid{z-index:0;inset:2px;border-color:rgba(67,101,151,.25);opacity:.54}
-.bh-visual .visual-glow{z-index:0;width:82%;background:radial-gradient(circle,rgba(42,73,173,.23),rgba(115,52,117,.1) 44%,transparent 72%);filter:blur(28px)}
+.bh-visual{background:radial-gradient(ellipse at 50% 52%,rgba(16,23,49,.28),transparent 56%),#080d18}
 .bh-visual canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block}
-.bh-visual .float-label,.bh-visual .visual-index{z-index:3}
-.bh-visual .float-a{top:9%;left:2%}
-.bh-visual .float-b{top:24%;right:1%}
-.bh-visual .float-c{bottom:13%;left:2%}
-.bh-visual .float-d{bottom:7%;right:2%;color:#a9ddff}
-.bh-visual .visual-index{top:15px;right:18px;color:#a3b4d0}
-.bh-fallback{display:none;position:absolute;z-index:1;width:min(290px,62%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#02030a 0 24%,transparent 25%),radial-gradient(ellipse at 50% 48%,transparent 37%,#fff4ca 39%,#ff9a38 43%,#7d3a8e 47%,transparent 55%);filter:drop-shadow(0 0 35px rgba(255,111,49,.35));transform:rotate(-17deg) scaleY(.48)}
-.bh-fallback span{position:absolute;inset:36%;border-radius:50%;background:#000;box-shadow:0 0 20px 7px #ffb15a,0 0 50px 15px rgba(255,94,30,.32)}
+.bh-fallback{display:none;position:absolute;z-index:1;width:min(330px,68%);aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at center,transparent 0 25%,rgba(255,220,170,.98) 26%,rgba(255,143,55,.9) 28%,rgba(203,69,34,.48) 32%,transparent 43%,rgba(110,91,219,.45) 47%,transparent 57%);filter:drop-shadow(0 0 24px rgba(255,134,55,.24));transform:rotate(-12deg) scaleY(.48)}
+.bh-fallback span{position:absolute;left:50%;top:50%;width:27%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#000;box-shadow:0 0 0 5px rgba(255,199,132,.14),0 0 30px 8px rgba(255,133,55,.22)}
 .bh-visual.bh-fallback-only canvas{display:none}
 .bh-visual.bh-fallback-only .bh-fallback{display:block}
-.bh-visual.bh-fallback-only .visual-grid{opacity:.25}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);background:rgba(13,21,36,.68)}.metric{padding:22px 25px;border-right:1px solid var(--line);display:flex;align-items:center;gap:15px}.metric:last-child{border:0}.metric strong{font-size:25px;letter-spacing:-1.2px;color:#f3f8ff}.metric span{display:block;color:#7f90a8;font:9px/1.6 var(--mono);letter-spacing:1px;text-transform:uppercase}
 .section{padding:88px 0}.section-top{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:28px}.section-top h2{font-size:clamp(30px,4vw,43px);letter-spacing:-2px;margin:10px 0 8px}.section-top p{max-width:580px;color:#8e9eb4;font-size:12px;line-height:1.85;margin:0}.section-link{font-size:11px;color:var(--cyan);font-weight:800;white-space:nowrap}.section-link:hover{color:white}
 .featured{display:grid;grid-template-columns:1.04fr .96fr;min-height:325px;border:1px solid #29415e;border-radius:22px;overflow:hidden;background:linear-gradient(120deg,#101e32,#0b1424 78%);box-shadow:var(--shadow)}.featured-copy{padding:37px 38px;display:flex;flex-direction:column;align-items:flex-start}.featured-tag{display:inline-flex;gap:8px;align-items:center;color:var(--cyan);font:9px var(--mono);letter-spacing:1.2px;text-transform:uppercase}.featured-copy h3{font-size:clamp(27px,3vw,38px);letter-spacing:-1.6px;line-height:1.12;margin:22px 0 11px}.featured-copy p{font-size:12px;line-height:1.9;color:#91a1b8;max-width:500px;margin:0 0 25px}.featured-copy .button{margin-top:auto}.featured-art{position:relative;min-height:280px;background:radial-gradient(ellipse at 50% 55%,rgba(64,129,255,.18),transparent 65%),#0b1423;display:grid;place-items:center;overflow:hidden}.featured-art:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(100,150,210,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(100,150,210,.07) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse,#000 10%,transparent 72%)}.featured-art img{position:relative;width:100%;height:100%;min-height:280px;object-fit:cover;opacity:.94}.featured-art .art-stamp{position:absolute;left:18px;bottom:17px;padding:8px 10px;border-radius:7px;background:rgba(8,15,28,.78);border:1px solid rgba(97,230,255,.22);font:9px var(--mono);letter-spacing:1px;color:#b9efff}
@@ -185,11 +176,9 @@ body{color:var(--ink)}
 <div class="hero-actions"><a class="button primary" href="#research">Explore research <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a><a class="button" href="#projects">Browse projects</a></div>
 <div class="hero-footnote">Ideas · Experiments · Research · Possibility</div>
 </div>
-<div class="hero-visual bh-visual" id="blackHoleStage" aria-label="Live black hole simulation with an event horizon, gravitational lensing, a glowing accretion disk and an Earth-like orbiting planet">
-<div class="visual-grid"></div><div class="visual-glow bh-nebula"></div>
+<div class="hero-visual bh-visual" id="blackHoleStage" aria-label="Animated black hole with a dark event horizon, gravitationally lensed accretion disk and photon ring">
 <canvas id="blackHoleCanvas" aria-hidden="true"></canvas>
 <div class="bh-fallback" aria-hidden="true"><span></span></div>
-<div class="float-label float-a">EVENT HORIZON / LIVE</div><div class="float-label float-b">GRAVITATIONAL LENSING ↗</div><div class="float-label float-c">ACCRETION DISK · PLASMA</div><div class="float-label float-d">EARTH-LIKE ORBITAL BODY</div><div class="visual-index">SPACETIME LAB / LIVE SIMULATION</div>
 </div>
 </section>
 <div class="metrics"><div class="wrap" style="display:contents">
@@ -360,94 +349,103 @@ init();
       float amplitude = 0.5;
       for (int i = 0; i < 5; i++) {
         value += amplitude * noise2d(p);
-        p = p * 2.03 + vec2(17.1, 9.2);
+        p = p * 2.02 + vec2(17.1, 9.2);
         amplitude *= 0.5;
       }
       return value;
     }
 
+    vec2 rotate2(vec2 p, float a) {
+      float s = sin(a);
+      float c = cos(a);
+      return mat2(c, -s, s, c) * p;
+    }
+
     void main() {
       vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution) / u_resolution.y;
       float t = u_time;
-      float r = length(p);
+      float radius = length(p);
       float angle = atan(p.y, p.x);
 
-      // Gravitational lensing: background light is magnified and bent around the shadow.
-      vec2 lensP = p * (1.0 + 0.105 / (r * r + 0.026));
-      float clouds = fbm(lensP * 3.4 + vec2(t * 0.018, -t * 0.012));
-      vec3 color = vec3(0.003, 0.006, 0.018);
-      color += vec3(0.018, 0.026, 0.075) * smoothstep(0.30, 0.82, clouds);
-      color += vec3(0.045, 0.012, 0.055) * smoothstep(0.50, 0.88, fbm(lensP * 6.0));
+      // Dark, deep-space background with a subtle warped star field.
+      vec2 lensedSky = p * (1.0 + 0.095 / (radius * radius + 0.028));
+      float nebulaA = fbm(lensedSky * 3.2 + vec2(0.0, t * 0.006));
+      float nebulaB = fbm(lensedSky * 7.0 + vec2(t * 0.004, 4.7));
+      vec3 color = vec3(0.0015, 0.0022, 0.008);
+      color += vec3(0.010, 0.017, 0.045) * smoothstep(0.42, 0.82, nebulaA);
+      color += vec3(0.018, 0.007, 0.022) * smoothstep(0.53, 0.91, nebulaB);
 
-      // Distant stars, distorted by the same lensing field.
-      vec2 starGrid = lensP * vec2(88.0, 67.0);
-      vec2 cell = floor(starGrid);
-      vec2 local = fract(starGrid) - 0.5;
-      float seed = hash21(cell);
-      vec2 starOffset = vec2(hash21(cell + 13.7), hash21(cell + 71.3)) - 0.5;
-      float starDistance = length(local - starOffset);
-      float star = pow(max(0.0, 1.0 - starDistance * 19.0), 9.0);
-      star *= step(0.982, seed) * (0.65 + 0.35 * sin(t * 1.7 + seed * 35.0));
-      color += star * vec3(0.48, 0.68, 1.0);
+      // Fixed distant stars, subtly distorted by the black hole's gravity.
+      vec2 starUV = lensedSky * vec2(112.0, 86.0);
+      vec2 starCell = floor(starUV);
+      vec2 starLocal = fract(starUV) - 0.5;
+      float starSeed = hash21(starCell);
+      vec2 starOffset = vec2(hash21(starCell + 14.2), hash21(starCell + 57.8)) - 0.5;
+      float starDistance = length(starLocal - starOffset);
+      float star = pow(max(0.0, 1.0 - starDistance * 20.0), 10.0);
+      star *= step(0.988, starSeed) * (0.78 + 0.22 * sin(t * 0.55 + starSeed * 38.0));
+      color += star * vec3(0.52, 0.66, 0.92);
 
-      // Flattened, turbulent accretion disk with a warmer inner edge and Doppler-bright side.
-      float diskRadius = length(vec2(p.x, p.y * 3.15));
-      float turbulence = fbm(vec2(angle * 2.4 + t * 0.20, diskRadius * 30.0 - t * 0.82));
-      float filaments = 0.5 + 0.5 * sin(angle * 31.0 + diskRadius * 94.0 - t * 2.8);
-      float diskMask = smoothstep(0.175, 0.225, diskRadius) *
-                       (1.0 - smoothstep(0.475, 0.585, diskRadius));
-      float innerHeat = 1.0 - smoothstep(0.235, 0.465, diskRadius);
-      float doppler = mix(0.48, 1.42, smoothstep(-0.35, 0.88, cos(angle - 0.12)));
-      float energy = diskMask * (0.48 + turbulence * 0.88) *
-                     (0.78 + filaments * 0.30) * doppler;
-      vec3 plasma = mix(vec3(1.0, 0.19, 0.035), vec3(1.0, 0.91, 0.68),
-                        clamp(innerHeat * 0.94 + turbulence * 0.20, 0.0, 1.0));
-      color += plasma * energy * 1.75;
-      color += vec3(1.0, 0.27, 0.045) * diskMask * turbulence * 0.28;
+      // A thin, hot accretion disk. Differential rotation makes inner gas move faster.
+      vec2 diskPoint = vec2(p.x, (p.y + p.x * 0.035) * 3.0);
+      float diskRadius = length(diskPoint);
+      float diskAngle = atan(diskPoint.y, diskPoint.x);
+      float safeRadius = max(diskRadius, 0.16);
+      float angularVelocity = 0.42 / pow(safeRadius, 1.35);
+      float flowAngle = diskAngle - t * angularVelocity;
 
-      // Photon ring and the soft gravitational halo around the event horizon.
-      float photonRing = exp(-pow((r - 0.139) / 0.0055, 2.0));
-      float lensHalo = exp(-pow((r - 0.153) / 0.036, 2.0));
-      color += vec3(1.0, 0.66, 0.31) * photonRing * 1.30;
-      color += vec3(0.16, 0.31, 0.95) * lensHalo * 0.27;
+      vec2 flowCoordinates = vec2(
+        cos(flowAngle) * 4.0 + diskRadius * 15.0,
+        sin(flowAngle) * 4.0 + diskRadius * 15.0
+      );
+      float turbulence = fbm(flowCoordinates * 1.8 + vec2(0.0, -t * 0.13));
+      float turbulenceFine = fbm(flowCoordinates * 5.2 + vec2(t * 0.08, 2.1));
+      float turbulentDensity = clamp(0.22 + turbulence * 1.05 + turbulenceFine * 0.34, 0.0, 1.55);
 
-      // Small Earth-like reference planet moving along a stable-looking elliptical path.
-      float orbitAngle = t * 0.15 + 0.55;
-      vec2 planetCenter = vec2(cos(orbitAngle) * 0.635, sin(orbitAngle) * 0.205);
-      float orbitDistance = abs(length(vec2(p.x, p.y * 3.08)) - 0.665);
-      color += vec3(0.08, 0.25, 0.52) * exp(-orbitDistance * 460.0) * 0.24;
+      float innerEdge = smoothstep(0.158, 0.195, diskRadius);
+      float outerEdge = 1.0 - smoothstep(0.49, 0.59, diskRadius);
+      float diskBand = innerEdge * outerEdge;
+      float innerHeat = 1.0 - smoothstep(0.19, 0.48, diskRadius);
+      float doppler = mix(0.48, 1.48, smoothstep(-0.65, 0.88, cos(diskAngle - 0.28)));
+      float filaments = pow(max(0.0, sin(flowAngle * 13.0 + diskRadius * 92.0 + turbulence * 5.0)), 5.0);
+      float density = diskBand * turbulentDensity * doppler * (0.78 + filaments * 0.32);
 
-      vec2 planetUV = (p - planetCenter) / 0.044;
-      float planetRadius = length(planetUV);
-      if (planetRadius < 1.08) {
-        float sphereZ = sqrt(max(0.0, 1.0 - min(planetRadius * planetRadius, 1.0)));
-        vec3 normal = normalize(vec3(-planetUV.x, planetUV.y, sphereZ));
-        float landNoise = fbm(planetUV * 3.2 + vec2(1.7, 2.8));
-        float landMask = smoothstep(0.48, 0.59, landNoise);
-        vec3 surface = mix(vec3(0.018, 0.13, 0.30), vec3(0.12, 0.39, 0.22), landMask);
-        float cloudNoise = fbm(planetUV * 6.5 + vec2(t * 0.035, 4.0));
-        float cloudMask = smoothstep(0.69, 0.79, cloudNoise) * 0.48;
-        vec3 lightDirection = normalize(vec3(-0.48, 0.56, 0.78));
-        float diffuse = max(dot(normal, lightDirection), 0.035);
-        float rim = pow(1.0 - sphereZ, 3.0);
-        vec3 planetColor = surface * diffuse + vec3(0.56, 0.75, 0.88) * cloudMask * diffuse;
-        planetColor += vec3(0.09, 0.36, 0.95) * rim * 0.42;
-        float inside = 1.0 - smoothstep(0.965, 1.045, planetRadius);
-        color = mix(color, planetColor, inside);
-        color += vec3(0.10, 0.48, 1.0) *
-                 exp(-pow((planetRadius - 1.0) / 0.10, 2.0)) * 0.43;
-      }
+      vec3 outerPlasma = vec3(0.95, 0.105, 0.018);
+      vec3 midPlasma = vec3(1.0, 0.38, 0.075);
+      vec3 innerPlasma = vec3(1.0, 0.91, 0.70);
+      vec3 plasmaColor = mix(outerPlasma, midPlasma, smoothstep(0.28, 0.50, innerHeat));
+      plasmaColor = mix(plasmaColor, innerPlasma, smoothstep(0.60, 0.98, innerHeat));
+      color += plasmaColor * density * 1.68;
+      color += vec3(1.0, 0.23, 0.045) * diskBand * turbulenceFine * 0.22;
 
-      // The event horizon itself absorbs the light behind it.
-      float shadow = 1.0 - smoothstep(0.116, 0.132, r);
-      color = mix(color, vec3(0.00015, 0.00012, 0.00025), shadow);
-      float innerRim = exp(-pow((r - 0.132) / 0.0028, 2.0));
-      color += vec3(1.0, 0.72, 0.40) * innerRim * 0.72;
+      // Diffuse gas glow around the disk, brighter near the inner orbit.
+      float diskGlow = exp(-pow((diskRadius - 0.315) / 0.105, 2.0));
+      color += vec3(0.95, 0.23, 0.045) * diskGlow * (0.10 + turbulence * 0.13) * doppler;
 
-      // Cinematic tone mapping and gentle vignette.
-      float vignette = 1.0 - smoothstep(0.48, 0.92, length(p * vec2(0.82, 1.0))) * 0.58;
+      // Gravitationally lensed upper and lower disk arcs.
+      float arcRadius = length(vec2(p.x * 0.98, p.y * 2.25));
+      float lensedArc = exp(-pow((arcRadius - 0.151) / 0.012, 2.0));
+      float arcFade = 1.0 - smoothstep(0.58, 0.95, abs(p.x));
+      color += vec3(1.0, 0.67, 0.34) * lensedArc * arcFade * 0.32;
+
+      // Photon ring, the narrow bright ring just outside the event horizon.
+      float photonRing = exp(-pow((radius - 0.139) / 0.0038, 2.0));
+      float photonHalo = exp(-pow((radius - 0.145) / 0.018, 2.0));
+      color += vec3(1.0, 0.78, 0.49) * photonRing * 1.75;
+      color += vec3(0.30, 0.39, 0.92) * photonHalo * 0.15;
+
+      // The event horizon is a clean, light-absorbing shadow.
+      float eventHorizon = 1.0 - smoothstep(0.124, 0.132, radius);
+      color = mix(color, vec3(0.00005, 0.00004, 0.00010), eventHorizon);
+
+      // A very fine inner rim keeps the silhouette readable without filling the shadow.
+      float innerRim = exp(-pow((radius - 0.132) / 0.0017, 2.0));
+      color += vec3(1.0, 0.77, 0.48) * innerRim * 0.54;
+
+      // Cinematic exposure and vignette.
+      float vignette = 1.0 - smoothstep(0.52, 0.98, length(p * vec2(0.86, 1.0))) * 0.66;
       color *= vignette;
-      color = 1.0 - exp(-color * 1.28);
+      color = 1.0 - exp(-color * 1.34);
       color = pow(max(color, 0.0), vec3(0.4545));
       gl_FragColor = vec4(color, 1.0);
     }
@@ -513,7 +511,7 @@ init();
 
   function resize() {
     const rect = stage.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.65);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const width = Math.max(1, Math.round(rect.width * dpr));
     const height = Math.max(1, Math.round(rect.height * dpr));
     if (canvas.width !== width || canvas.height !== height) {
@@ -532,7 +530,7 @@ init();
 
   function draw(now) {
     resize();
-    gl.uniform1f(timeLocation, reducedMotion ? 1.8 : (now - startedAt) * 0.00032);
+    gl.uniform1f(timeLocation, reducedMotion ? 1.8 : (now - startedAt) * 0.00024);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     if (!reducedMotion && visible && !document.hidden) {
       frame = requestAnimationFrame(draw);
