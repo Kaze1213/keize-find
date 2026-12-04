@@ -123,6 +123,62 @@ footer{background:rgba(255,255,255,.8);backdrop-filter:blur(12px)}
 .callout:after{content:"";position:absolute;right:7%;top:50%;width:120px;height:120px;transform:translateY(-50%);border:1px solid rgba(75,104,255,.16);border-radius:34px;box-shadow:0 0 0 15px rgba(75,104,255,.035),0 0 0 30px rgba(75,104,255,.025);pointer-events:none}
 @media(max-width:590px){.callout:after{right:-35px;opacity:.6}.actions{flex-wrap:wrap}}
 
+
+/* Visible icon and interaction pass: intentional, high-contrast UI changes */
+:root{--brand-blue:#315cff;--brand-violet:#7657f5}
+.sidebar{background:linear-gradient(180deg,#fff 0%,#fbfcff 100%);box-shadow:8px 0 32px rgba(28,49,100,.045)}
+.sidebrand{display:flex;align-items:center;gap:11px;font-size:0!important;height:48px;padding:3px 8px 15px!important}
+.sidebrand:before{content:"K";display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,#315cff,#7958f4);color:#fff;font-size:18px;font-weight:800;box-shadow:0 7px 17px rgba(49,92,255,.25)}
+.sidebrand:after{content:"KEIZE.FIND";font-size:17px;font-weight:850;letter-spacing:-.8px;color:#121b32}
+.sidebrand b{display:none}
+.sidebtn{min-height:45px;border:1px solid transparent;transition:background .2s,border-color .2s,transform .2s,color .2s}
+.sidebtn .ico{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#f0f3fa;color:#64738f;transition:background .2s,color .2s,box-shadow .2s}
+.sidebtn .ico .icon{width:18px;height:18px}
+.sidebtn:hover{transform:translateX(2px);background:#f5f7ff;border-color:#e7ecff}
+.sidebtn:hover .ico,.sidebtn.active .ico{background:linear-gradient(140deg,#315cff,#7958f4);color:white;box-shadow:0 5px 14px rgba(49,92,255,.22)}
+.sidebtn.active{background:#f3f6ff;border-color:#e5ebff;color:#244fe0}
+.sideheading{font-size:9px;letter-spacing:1.5px;color:#9aa6bb;padding-top:5px}
+.sidebottom{border-top:1px solid #e9edf5}
+.sideuser{background:#f5f7fc;border:1px solid #edf0f7}
+.side-toggle{border-radius:12px;background:#fff;border:1px solid #e6eaf3;color:#40516f;box-shadow:0 8px 24px rgba(29,50,104,.10)}
+.side-toggle:hover{color:#315cff;border-color:#cbd7ff}
+.hero .kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid #e1e8ff;background:#f5f7ff;border-radius:30px}
+.hero .kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#315cff;box-shadow:0 0 0 4px #315cff1c;margin:0}
+h1{font-size:clamp(58px,7vw,88px);letter-spacing:-5.5px;line-height:.98}
+h1 em{background:linear-gradient(100deg,#315cff,#8a62f6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.art{border-radius:26px;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#edf2ff 50%,#e2eaff 100%);box-shadow:0 24px 70px rgba(47,79,155,.12)}
+.orb{animation:keizeOrbDrift 6s ease-in-out infinite}
+.float{font-size:9px;font-weight:800;color:#52617d}
+.card{border-radius:17px;box-shadow:0 8px 25px rgba(24,43,88,.045)}
+.card:hover{transform:translateY(-6px);box-shadow:0 20px 48px rgba(36,67,145,.12)}
+.cover{height:180px}
+.cover .cover-icon{width:52px;height:52px;padding:13px;border-radius:16px;background:#ffffffc9;box-shadow:0 10px 25px rgba(36,67,145,.13);stroke:#315cff}
+.filter{border:1px solid #e8edf6;background:#fff}
+.filter.active{background:#eaf0ff;border-color:#cbd8ff;color:#315cff}
+.search{border:1px solid #e5eaf3;min-height:48px}
+.search:focus{outline:none;border-color:#9eb5ff;box-shadow:0 0 0 4px rgba(49,92,255,.09)}
+.btn{border-radius:11px}
+.btn.primary{background:linear-gradient(120deg,#315cff,#7657f5);border:0;box-shadow:0 8px 20px rgba(49,92,255,.20)}
+.btn.primary:hover{box-shadow:0 12px 28px rgba(49,92,255,.28);transform:translateY(-2px)}
+.callout{border-radius:22px}
+@keyframes keizeOrbDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+@media(min-width:761px){
+  .sidebrand{font-size:0!important}
+  .sidebrand:after{opacity:0;width:0;overflow:hidden;transition:opacity .2s}
+  .sidebar:hover .sidebrand:after,.sidebar:focus-within .sidebrand:after{opacity:1;width:auto}
+  .sidebrand:before{display:grid}
+  .sidebtn .ico{margin:0}
+  .sidebar:hover .sidebtn,.sidebar:focus-within .sidebtn{font-size:12px}
+  .sideheading{font-size:0;height:12px}
+  .sidebar:hover .sideheading,.sidebar:focus-within .sideheading{font-size:9px}
+}
+@media(max-width:760px){
+  .sidebrand{font-size:17px!important}
+  .sidebrand:after{content:"KEIZE.FIND";font-size:17px}
+  .sidebrand:before{display:grid}
+}
+@media(prefers-reduced-motion:reduce){.orb{animation:none}}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><button class="side-toggle" id="sideToggle" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><aside class="sidebar" id="sidebar"><a class="sidebrand" href="#">KEIZE<b>.</b>FIND</a><button class="sidebtn active" data-target="home"><span class="ico"><svg class="icon" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>Overview</button><div class="sideheading">WORKSPACE</div><button class="sidebtn" data-target="projects"><span class="ico"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span>Projects</button><button class="sidebtn" data-target="research"><span class="ico"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg></span>Research</button><button class="sidebtn" id="sideAddProject"><span class="ico"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>Add project</button><button class="sidebtn" id="sideAddReport"><span class="ico"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>Add research</button><div class="sideheading">MANAGE</div><button class="sidebtn" id="sideManage"><span class="ico"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="10" cy="18" r="1"/></svg></span>Manage content</button><div class="sidebottom"><div class="sideuser"><div class="avatar">K</div><div><strong>KEIZE.FIND</strong><div style="color:#98a2b3;margin-top:3px">Project workspace</div></div></div><button class="sidebtn" id="sideLogin"><span class="ico"><svg class="icon" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span>Admin login</button></div></aside>
 <header><div class="shell nav"><a class="brand" href="#">KEIZE<b>.</b>FIND</a><nav class="navlinks"><a href="#projects">Projects</a><a href="#research">Research</a><a href="#about">About</a></nav><button class="btn primary" id="adminOpen">Admin login ↗</button></div></header>
 <div class="adminbar" id="adminbar"><div class="shell"><span>ADMIN MODE · Changes publish to the public site</span><span><button onclick="openEditor('project')">＋ Add project</button> <button onclick="openEditor('report')">＋ Add report</button> <button onclick="loadAdmin()">Manage</button> <button onclick="logout()">Log out</button></span></div></div>
