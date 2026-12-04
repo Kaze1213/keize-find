@@ -81,7 +81,7 @@
 <div class="field"><label for="contentCategory">Category</label><select id="contentCategory"><option>AI</option><option>Gaming</option><option>Future Tech</option><option>Business</option><option>Research</option><option>Mathematics & Physics</option></select></div>
 <div class="field"><label for="contentSummary">Description</label><textarea id="contentSummary" maxlength="500" required></textarea></div>
 <div class="field"><label for="contentImage">Cover image URL (optional)</label><input id="contentImage" type="url" placeholder="https://..."></div>
-<div class="field"><label for="contentUrl">Project / research link (optional)</label><input id="contentUrl" type="url" placeholder="https://..."></div>
+<div class="field"><label for="contentUrl">Project / research link (optional)</label><input id="contentUrl" type="text" placeholder="https://… or /research/…"></div>
 <div class="field"><label for="contentTags">Technologies / tags (comma separated)</label><input id="contentTags" placeholder="Three.js, AI, WebGL"></div>
 <div class="field"><label for="contentStatus">Visibility</label><select id="contentStatus"><option value="published">Published</option><option value="draft">Draft (hidden)</option></select></div>
 <button class="button primary" type="submit">Save content ↗</button> <button class="button" type="button" onclick="closeModal('editorModal')">Cancel</button></form><p class="note">Published items are public. Drafts stay in the administrator workspace.</p></div></div></div>
@@ -99,7 +99,7 @@ function safeUrl(value){const raw=String(value??"").trim();if(!raw)return"";if(/
 function notify(message){$("toast").textContent=message;$("toast").style.display="block";clearTimeout(notify.timer);notify.timer=setTimeout(()=>$("toast").style.display="none",3200)}
 function openModal(id){const el=$(id);if(el)el.style.display="flex"}
 function closeModal(id){const el=$(id);if(el)el.style.display="none"}
-function syncAdmin(){const signed=!!user;$("adminbar").style.display=signed?"block":"none";$("adminOpen").textContent=signed?"Admin workspace ↗":"Admin sign in ↗"}
+function isAdminUser(){return !!(user&&user.app_metadata&&user.app_metadata.role==="admin")}function syncAdmin(){const signed=isAdminUser();$("adminbar").style.display=signed?"block":"none";$("adminOpen").textContent=signed?"Admin workspace ↗":"Admin sign in ↗"}
 const featuredResearch={type:"report",title:"The Fourth Dimension: Beyond 3D",category:"Mathematics & Physics",summary:"A guided investigation into 4D space, Flatland, tesseracts, six rotation planes, and interactive geometric projections.",image_url:"research/fourth-dimension/assets/tesseract-cover.svg",content_url:"research/fourth-dimension/",tags:["4D geometry","Interactive lab","Physics"]};
 function card(item){
  const image=safeUrl(item.image_url);
@@ -141,12 +141,12 @@ $("adminOpen").addEventListener("click",()=>user?loadAdmin():openModal("authModa
 $("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();if(!db){$("authStatus").textContent="Database is not connected yet.";return}
  const submit=event.currentTarget.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent="Signing in…";
- try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;$("authStatus").textContent="Signed in successfully.";closeModal("authModal");await loadAdmin()}catch(error){$("authStatus").textContent=error.message||"Sign in failed."}finally{submit.disabled=false;submit.textContent="Sign in securely ↗"}
+ try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;user=data.user||null;if(!isAdminUser()){await db.auth.signOut();user=null;syncAdmin();throw new Error("This account does not have administrator access.")}syncAdmin();$("authStatus").textContent="Signed in successfully.";closeModal("authModal");await loadAdmin()}catch(error){$("authStatus").textContent=error.message||"Sign in failed."}finally{submit.disabled=false;submit.textContent="Sign in securely ↗"}
 });
 async function logout(){if(!db)return;const {error}=await db.auth.signOut();if(error){notify(error.message);return}user=null;syncAdmin();notify("Signed out.");}
 async function refreshAdmin(){const {data,error}=await db.from("content").select("*").order("created_at",{ascending:false});if(error)throw error;itemsAdmin=data||[]}
 async function loadAdmin(){
- if(!user){openModal("authModal");return}
+ if(!isAdminUser()){openModal("authModal");return}
  try{await refreshAdmin();$("adminList").innerHTML=itemsAdmin.length?itemsAdmin.map(x=>'<div class="adminrow"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.type)+' · '+esc(x.status)+' · '+esc(x.category||"")+'</small></div><div><button class="button small" onclick="editContent(\''+esc(x.id)+'\')">Edit</button><button class="button small" onclick="togglePublish(\''+esc(x.id)+'\',\''+esc(x.status)+'\')">'+(x.status==="published"?"Unpublish":"Publish")+'</button><button class="button small" onclick="deleteContent(\''+esc(x.id)+'\')">Delete</button></div></div>').join(""):'<div class="status">No content yet. Add your first project or research report.</div>';openModal("manageModal")}catch(error){notify("Admin access denied. Check the Supabase admin role and database policies.");console.error(error)}
 }
 function openEditor(type){
@@ -159,7 +159,7 @@ function editContent(id){
  $("contentId").value=item.id;$("contentType").value=item.type;$("contentTitle").value=item.title;$("contentCategory").value=item.category||"AI";$("contentSummary").value=item.summary;$("contentImage").value=item.image_url||"";$("contentUrl").value=item.content_url||"";$("contentTags").value=(item.tags||[]).join(", ");$("contentStatus").value=item.status;$("editorTitle").textContent="EDIT CONTENT";closeModal("manageModal");openModal("editorModal");
 }
 $("contentForm").addEventListener("submit",async event=>{
- event.preventDefault();if(!user||!db)return;
+ event.preventDefault();if(!isAdminUser()||!db)return;
  const payload={type:$("contentType").value,title:$("contentTitle").value.trim(),category:$("contentCategory").value,summary:$("contentSummary").value.trim(),image_url:$("contentImage").value.trim()||null,content_url:$("contentUrl").value.trim()||null,tags:$("contentTags").value.split(",").map(s=>s.trim()).filter(Boolean),status:$("contentStatus").value};
  const submit=event.currentTarget.querySelector('button[type="submit"]');submit.disabled=true;
  try{const query=$("contentId").value?db.from("content").update(payload).eq("id",$("contentId").value):db.from("content").insert(payload);const {error}=await query;if(error)throw error;closeModal("editorModal");notify("Content saved.");await loadPublic();await loadAdmin()}catch(error){notify(error.message||"Could not save content.")}finally{submit.disabled=false}
