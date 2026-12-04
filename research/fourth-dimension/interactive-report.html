@@ -1,0 +1,3184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="nocturne">
+  <title>The Fourth Dimension — 4D Geometry, Cosmology, Kinematics &amp; Quantum Vortices</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Semantic */
+      --positive: #52d19c;
+      --warning: #e07a5f;
+      --focus: #dfaa5b;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 12%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 12%, transparent);
+
+      /* Type scale (Dashboard / Data Explorer) */
+      --display-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.6rem);
+      --headline-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.65rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .observatory-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .observatory-shell * { min-width: 0; }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .hero-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .hero-title-group {
+      max-width: 72ch;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+    }
+    .hero-lede {
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 68ch;
+      line-height: 1.58;
+    }
+    .hero-utility-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-value.accent-brass { color: var(--primary); }
+    .kpi-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    /* Navigation Bar */
+    .section-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--panel-highlight);
+    }
+    .nav-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .nav-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-btn:focus-visible,
+    .btn:focus-visible,
+    .chip-btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-warn {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border: 1px solid var(--data-4);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .chip-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .chip-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .chip-btn.is-active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .chip-btn.is-sky.is-active {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+
+    /* Panels & Observation Wells */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-stage {
+      width: 100%;
+      min-height: 380px;
+      height: 400px;
+      display: block;
+    }
+    .canvas-stage-compact {
+      width: 100%;
+      min-height: 290px;
+      height: 310px;
+      display: block;
+    }
+
+    /* Badges */
+    .badge {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border-color: color-mix(in srgb, var(--data-3) 35%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Grid Layouts */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Section Visibility */
+    .dashboard-section {
+      display: none;
+      gap: var(--space-lg);
+      animation: sectionFadeIn var(--dur-short) var(--ease-out);
+    }
+    .dashboard-section.is-active {
+      display: grid;
+    }
+    @keyframes sectionFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Form Controls */
+    .control-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .control-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    label.mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .mono-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .mono-readout.sky { color: var(--tertiary); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 32px;
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--body-size);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      width: 100%;
+    }
+    select {
+      padding-right: var(--space-xl);
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    table.data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background: var(--surface-container-low);
+      white-space: nowrap;
+    }
+    table.data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table tr.is-highlighted {
+      background: var(--brass-tint);
+    }
+    table.data-table tbody tr:hover {
+      background: var(--surface-container);
+    }
+
+    /* Math & Matrix Displays */
+    .formula-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 2px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      overflow-x: auto;
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .matrix-cell {
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .matrix-cell.w-axis {
+      color: var(--primary);
+      background: var(--brass-tint);
+    }
+
+    /* Finding Callout / Prose */
+    .prose-block {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+      line-height: 1.6;
+    }
+    .prose-block strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .finding-strip {
+      display: grid;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 2px solid var(--tertiary);
+      border-radius: var(--rounded);
+    }
+    .finding-strip.brass {
+      border-left-color: var(--primary);
+    }
+    .finding-strip.mint {
+      border-left-color: var(--data-3);
+    }
+    .finding-strip.coral {
+      border-left-color: var(--data-4);
+    }
+    .status-banner {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      min-height: 1.25rem;
+    }
+
+    /* Footer */
+    .dossier-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid,
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .observatory-shell {
+        padding: var(--space-sm);
+      }
+      .canvas-stage {
+        min-height: 300px;
+        height: 320px;
+      }
+      .nav-btn {
+        flex: 1 1 auto;
+        justify-content: flex-start;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="observatory-shell">
+    <!-- Hero Header & Telemetry KPI Strip -->
+    <header class="hero-header">
+      <div class="hero-top-row">
+        <div class="hero-title-group">
+          <p class="coord-label">INVESTIGATION ATLAS · ℝ⁴ MATHEMATICAL &amp; PHYSICAL OBSERVATORY</p>
+          <h1 class="title">The Fourth <em>Dimension</em>: Geometry, Cosmology &amp; Quantum Vortices</h1>
+          <p class="deck-brass">REGULAR 4-POLYTOPES · ANTHROPIC STABILITY · SO(4) ENGINE KINEMATICS · 4D SUPERFLUIDS</p>
+          <p class="hero-lede">
+            An interactive research dashboard synthesizing four-dimensional Euclidean geometry, anthropic constraints on spatial dimensionality, real-time 4D rotational kinematics, and rotating 4D Gross–Pitaevskii superfluid vortex topologies.
+          </p>
+        </div>
+        <div class="hero-utility-actions">
+          <button type="button" class="btn btn-secondary" onclick="exportObservatoryReport()">
+            Export Parameters
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-reset-observatory" onclick="resetObservatory(this)">
+            Reset State
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Convex Regular 4-Polytopes</span>
+          <span class="kpi-value accent-brass">6 Solids</span>
+          <span class="kpi-note">{3,3,3} to {5,3,3} · vs. 5 in ℝ³</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">SO(4) Rotation Planes</span>
+          <span class="kpi-value">6 Planes</span>
+          <span class="kpi-note">Spin(4) ≅ SU(2) × SU(2) double cover</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">4D Central Force Law</span>
+          <span class="kpi-value">F ∝ r⁻³</span>
+          <span class="kpi-note">Ehrenfest orbital &amp; atomic collapse</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Compactification Bound</span>
+          <span class="kpi-value">&lt; 38.6 μm</span>
+          <span class="kpi-note">Eöt-Wash torsional pendulum limit</span>
+        </div>
+      </div>
+
+      <div class="status-banner" id="observatory-status" aria-live="polite"></div>
+    </header>
+
+    <!-- Primary Section Navigation Buttons -->
+    <nav class="section-nav" aria-label="Investigation sections">
+      <button type="button" class="nav-btn is-active" id="nav-btn-polytopes" onclick="switchSection('polytopes')">
+        01 · Polytopes &amp; SO(4)
+      </button>
+      <button type="button" class="nav-btn" id="nav-btn-cosmology" onclick="switchSection('cosmology')">
+        02 · Physics &amp; Anthropic Cosmology
+      </button>
+      <button type="button" class="nav-btn" id="nav-btn-kinematics" onclick="switchSection('kinematics')">
+        03 · 4D Engine Kinematics
+      </button>
+      <button type="button" class="nav-btn" id="nav-btn-vortices" onclick="switchSection('vortices')">
+        04 · Quantum 4D Superfluid Vortices
+      </button>
+      <button type="button" class="nav-btn" id="nav-btn-synthesis" onclick="switchSection('synthesis')">
+        05 · ℝ³ vs ℝ⁴ Synthesis Matrix
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: MATHEMATICAL FOUNDATIONS & 4-POLYTOPES                  -->
+    <!-- =================================================================== -->
+    <section class="dashboard-section is-active" id="section-polytopes" aria-labelledby="heading-polytopes">
+      <div class="panel-header">
+        <div>
+          <p class="coord-label">MODULE 01 · EUCLIDEAN HYPERSPACE &amp; COXETER SYMMETRY</p>
+          <h2 class="section-heading" id="heading-polytopes">Regular 4-Polytopes &amp; SO(4) Double Rotations</h2>
+        </div>
+        <div class="chip-group" role="group" aria-label="Select 4-polytope">
+          <button type="button" class="chip-btn" id="poly-btn-5cell" onclick="selectPolytope('5cell')">5-Cell</button>
+          <button type="button" class="chip-btn is-active" id="poly-btn-8cell" onclick="selectPolytope('8cell')">Tesseract (8-Cell)</button>
+          <button type="button" class="chip-btn" id="poly-btn-16cell" onclick="selectPolytope('16cell')">16-Cell</button>
+          <button type="button" class="chip-btn" id="poly-btn-24cell" onclick="selectPolytope('24cell')">24-Cell</button>
+          <button type="button" class="chip-btn" id="poly-btn-600cell" onclick="selectPolytope('600cell')">600-Cell</button>
+          <button type="button" class="chip-btn" id="poly-btn-120cell" onclick="selectPolytope('120cell')">120-Cell</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Left: Live 4D Polytope Viewport -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title" id="poly-viewport-title">8-Cell (Tesseract) · {4,3,3}</h3>
+              <span class="coord-label" id="poly-viewport-subtitle">16 VERTICES · 32 EDGES · 24 FACES · 8 CUBIC CELLS</span>
+            </div>
+            <div class="chip-group">
+              <button type="button" class="chip-btn is-sky is-active" id="btn-poly-proj-persp" onclick="setPolyProjection('perspective')">Perspective</button>
+              <button type="button" class="chip-btn is-sky" id="btn-poly-proj-ortho" onclick="setPolyProjection('orthographic')">Orthographic</button>
+              <button type="button" class="chip-btn is-active" id="btn-poly-wcolor" onclick="togglePolyWColor()">W-Depth Tint</button>
+            </div>
+          </div>
+
+          <div class="observation-well">
+            <canvas id="canvas-polytope" class="canvas-stage" aria-label="Interactive 4D regular polytope wireframe projection"></canvas>
+          </div>
+
+          <div class="chip-group" role="group" aria-label="SO(4) rotation presets">
+            <button type="button" class="chip-btn is-active" id="rot-preset-simple" onclick="setPolyRotationPreset('simple')">Simple (XW Plane)</button>
+            <button type="button" class="chip-btn" id="rot-preset-double" onclick="setPolyRotationPreset('double')">Double (XW + YZ Unequal)</button>
+            <button type="button" class="chip-btn" id="rot-preset-left" onclick="setPolyRotationPreset('left')">Left-Isoclinic (α = +β)</button>
+            <button type="button" class="chip-btn" id="rot-preset-right" onclick="setPolyRotationPreset('right')">Right-Isoclinic (α = −β)</button>
+            <button type="button" class="chip-btn" id="btn-poly-pause" onclick="togglePolyPause()">Pause</button>
+          </div>
+
+          <p class="prose-block" id="poly-description">
+            The tesseract ({4,3,3}) is bounded by 8 mutually perpendicular cubic cells. Under a simple rotation in the XW plane, its inner cube appears to expand and flip inside out while the 4D hypercube remains completely rigid.
+          </p>
+        </div>
+
+        <!-- Right: SO(4) Plane Controls & Geometry Telemetry -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">SO(4) Principal Rotation Planes</h3>
+            <span class="badge badge-brass">6 Generators</span>
+          </div>
+
+          <div class="control-stack">
+            <div class="control-field">
+              <div class="control-label-row">
+                <label class="mono-label" for="slider-poly-xw">XW Hyperplane Velocity (α)</label>
+                <span class="mono-readout" id="val-poly-xw">0.65 rad/s</span>
+              </div>
+              <input type="range" id="slider-poly-xw" min="-2.0" max="2.0" step="0.05" value="0.65" oninput="updatePolySlider('xw', this.value)">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label class="mono-label" for="slider-poly-yz">YZ Orthogonal Plane (β)</label>
+                <span class="mono-readout" id="val-poly-yz">0.00 rad/s</span>
+              </div>
+              <input type="range" id="slider-poly-yz" min="-2.0" max="2.0" step="0.05" value="0.00" oninput="updatePolySlider('yz', this.value)">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label class="mono-label" for="slider-poly-yw">YW Hyperplane Velocity</label>
+                <span class="mono-readout" id="val-poly-yw">0.20 rad/s</span>
+              </div>
+              <input type="range" id="slider-poly-yw" min="-2.0" max="2.0" step="0.05" value="0.20" oninput="updatePolySlider('yw', this.value)">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label class="mono-label" for="slider-poly-zw">ZW Hyperplane Velocity</label>
+                <span class="mono-readout" id="val-poly-zw">0.00 rad/s</span>
+              </div>
+              <input type="range" id="slider-poly-zw" min="-2.0" max="2.0" step="0.05" value="0.00" oninput="updatePolySlider('zw', this.value)">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label class="mono-label" for="slider-poly-dw">4D Camera Focal Distance (d_w)</label>
+                <span class="mono-readout sky" id="val-poly-dw">2.40</span>
+              </div>
+              <input type="range" id="slider-poly-dw" min="1.4" max="5.0" step="0.1" value="2.4" oninput="updatePolySlider('dw', this.value)">
+            </div>
+          </div>
+
+          <div class="finding-strip">
+            <span class="coord-label">CLIFFORD ISOCLINIC DECOMPOSITION</span>
+            <p class="prose-block" id="poly-algebra-note">
+              In ℝ⁴, rotations occur in 2D planes rather than around 1D axes. Any SO(4) rotation decomposes into left and right isoclinic quaternion actions: v' = q_L v q_R*.
+            </p>
+          </div>
+
+          <div class="formula-box">
+            S³ Hypersphere: V₄(R) = (π² / 2) R⁴ &nbsp;|&nbsp; Boundary S₃(R) = 2π² R³
+          </div>
+        </div>
+      </div>
+
+      <!-- Full 6 Regular 4-Polytopes Reference Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">The Six Convex Regular 4-Polytopes (Ordered by Hypervolume at Unit Radius)</h3>
+            <span class="coord-label">CLICK ANY ROW TO INSPECT IN THE 4D VIEWPORT ABOVE</span>
+          </div>
+          <span class="badge">Schläfli Classification {p, q, r}</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>4-Polytope</th>
+                <th>Schläfli</th>
+                <th class="num">Vertices</th>
+                <th class="num">Edges</th>
+                <th class="num">Faces</th>
+                <th class="num">Cells</th>
+                <th>Cell Type &amp; Vertex Figure</th>
+                <th>Dual &amp; Group</th>
+                <th>Distinctive 4D Property</th>
+              </tr>
+            </thead>
+            <tbody id="polytope-table-body">
+              <tr data-poly="5cell" onclick="selectPolytope('5cell')" style="cursor:pointer;">
+                <td><strong>5-Cell</strong> (4-Simplex)</td>
+                <td><code>{3,3,3}</code></td>
+                <td class="num">5</td>
+                <td class="num">10</td>
+                <td class="num">10</td>
+                <td class="num">5</td>
+                <td>Tetrahedra · Tetrahedron</td>
+                <td>Self-dual · A₄</td>
+                <td>Smallest 4-content; 120 disjoint instances nest inside the 120-cell.</td>
+              </tr>
+              <tr data-poly="16cell" onclick="selectPolytope('16cell')" style="cursor:pointer;">
+                <td><strong>16-Cell</strong> (4-Orthoplex)</td>
+                <td><code>{3,3,4}</code></td>
+                <td class="num">8</td>
+                <td class="num">24</td>
+                <td class="num">32</td>
+                <td class="num">16</td>
+                <td>Tetrahedra · Octahedron</td>
+                <td>8-Cell · B₄</td>
+                <td>Permutations of (±1,0,0,0); forms the {3,3,4,3} regular honeycomb.</td>
+              </tr>
+              <tr data-poly="8cell" class="is-highlighted" onclick="selectPolytope('8cell')" style="cursor:pointer;">
+                <td><strong>8-Cell</strong> (Tesseract)</td>
+                <td><code>{4,3,3}</code></td>
+                <td class="num">16</td>
+                <td class="num">32</td>
+                <td class="num">24</td>
+                <td class="num">8</td>
+                <td>Cubes · Tetrahedron</td>
+                <td>16-Cell · B₄</td>
+                <td>Radially equilateral (edge = radius); {4,3,3,4} tesseractic honeycomb.</td>
+              </tr>
+              <tr data-poly="24cell" onclick="selectPolytope('24cell')" style="cursor:pointer;">
+                <td><strong>24-Cell</strong> (Icositetrachoron)</td>
+                <td><code>{3,4,3}</code></td>
+                <td class="num">24</td>
+                <td class="num">96</td>
+                <td class="num">96</td>
+                <td class="num">24</td>
+                <td>Octahedra · Cube</td>
+                <td>Self-dual · F₄ (1152)</td>
+                <td>Unique to ℝ⁴; edge = radius; 24 unit Hurwitz quaternions; D₄ Voronoi tile.</td>
+              </tr>
+              <tr data-poly="600cell" onclick="selectPolytope('600cell')" style="cursor:pointer;">
+                <td><strong>600-Cell</strong> (Hexacosichoron)</td>
+                <td><code>{3,3,5}</code></td>
+                <td class="num">120</td>
+                <td class="num">720</td>
+                <td class="num">1200</td>
+                <td class="num">600</td>
+                <td>Tetrahedra · Icosahedron</td>
+                <td>120-Cell · H₄</td>
+                <td>20 disjoint 30-cell Boerdijk–Coxeter helix rings; edge-rotates on 5π isoclines.</td>
+              </tr>
+              <tr data-poly="120cell" onclick="selectPolytope('120cell')" style="cursor:pointer;">
+                <td><strong>120-Cell</strong> (Dodecaplex)</td>
+                <td><code>{5,3,3}</code></td>
+                <td class="num">600</td>
+                <td class="num">1200</td>
+                <td class="num">720</td>
+                <td class="num">120</td>
+                <td>Dodecahedra · Tetrahedron</td>
+                <td>600-Cell · H₄</td>
+                <td>Convex hull of 5 disjoint 600-cells, 25 24-cells, 75 16-cells, or 120 5-cells.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: SPATIAL DIMENSIONALITY IN PHYSICS & ANTHROPIC COSMOLOGY  -->
+    <!-- =================================================================== -->
+    <section class="dashboard-section" id="section-cosmology" aria-labelledby="heading-cosmology">
+      <div class="panel-header">
+        <div>
+          <p class="coord-label">MODULE 02 · EHRENFEST STABILITY · HUYGENS WAVE PROPAGATION · COMPACTIFICATION</p>
+          <h2 class="section-heading" id="heading-cosmology">Why Physics Selects Three Macroscopic Spatial Dimensions</h2>
+        </div>
+        <div class="chip-group" role="group" aria-label="Select spatial dimension d">
+          <button type="button" class="chip-btn" id="dim-btn-2" onclick="setPhysicsDimension(2)">d = 2 (Flatland)</button>
+          <button type="button" class="chip-btn is-active" id="dim-btn-3" onclick="setPhysicsDimension(3)">d = 3 (Our Universe)</button>
+          <button type="button" class="chip-btn" id="dim-btn-4" onclick="setPhysicsDimension(4)">d = 4 (Hyperspace)</button>
+          <button type="button" class="chip-btn" id="dim-btn-5" onclick="setPhysicsDimension(5)">d = 5 (Odd Higher-D)</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <!-- Lab 1: Inverse-Cube Orbital & Atomic Instability -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Gauss's Law &amp; Orbital Collapse Mechanics</h3>
+              <span class="coord-label" id="cosmo-force-label">d = 3 · F(r) ∝ 1/r² · STABLE KEPLERIAN WELL</span>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="launchOrbitExperiment()">Re-Launch Orbit</button>
+          </div>
+
+          <div class="observation-well">
+            <canvas id="canvas-orbit" class="canvas-stage-compact" aria-label="Orbital stability and effective potential simulation across spatial dimensions"></canvas>
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label class="mono-label" for="slider-orbit-angmom">Angular Momentum / Tangential Perturbation (L)</label>
+              <span class="mono-readout" id="val-orbit-angmom">1.00 L₀</span>
+            </div>
+            <input type="range" id="slider-orbit-angmom" min="0.55" max="1.45" step="0.05" value="1.00" oninput="updateOrbitAngMom(this.value)">
+          </div>
+
+          <div class="finding-strip" id="orbit-finding-box">
+            <span class="coord-label">EHRENFEST (1917) &amp; QUANTUM BOUND STATES</span>
+            <p class="prose-block" id="orbit-finding-text">
+              In d = 3, Gauss's law over S² gives F(r) ∝ 1/r². The effective potential V_eff(r) = −k/r + L²/(2mr²) forms a true potential well, permitting closed ellipses and bounded hydrogen ground states.
+            </p>
+          </div>
+        </div>
+
+        <!-- Lab 2: Strong Huygens' Principle & Wave Reverberations -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Huygens' Principle &amp; Signal Reverberation</h3>
+              <span class="coord-label" id="cosmo-wave-label">d = 3 · ODD DIMENSION · SHARP LIGHT-CONE PULSE</span>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="emitWavePulse()">Emit Dual Signal Pulse</button>
+          </div>
+          <div class="observation-well">
+            <canvas id="canvas-wave" class="canvas-stage-compact" aria-label="Wave Green's function and reverberation tail simulation"></canvas>
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label class="mono-label" for="slider-wave-separation">Pulse Separation Interval (Δt)</label>
+              <span class="mono-readout sky" id="val-wave-separation">1.20 s</span>
+            </div>
+            <input type="range" id="slider-wave-separation" min="0.4" max="2.2" step="0.1" value="1.2" oninput="updateWaveSeparation(this.value)">
+          </div>
+
+          <div class="finding-strip brass" id="wave-finding-box">
+            <span class="coord-label">BARROW &amp; TIPLER WAVE TRANSMISSION</span>
+            <p class="prose-block" id="wave-finding-text">
+              Only d = 3 enables distortion-free, reverberation-free signaling. In even dimensions (d = 2, 4), the Green's function fills the interior of the light cone (r ≤ ct), leaving endless wakes; for odd d ≥ 5, derivatives f' and f'' distort distant spherical waves.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cosmology Cards: Kaluza-Klein, String Thermodynamics, Eöt-Wash -->
+      <div class="card-grid">
+        <div class="panel">
+          <span class="coord-label">KALUZA–KLEIN COMPACTIFICATION</span>
+          <h3 class="panel-title">Sub-Planckian Extra Dimensions</h3>
+          <p class="prose-block">
+            Kaluza (1921) and Klein (1926) unified gravity and electromagnetism by curling a 4th spatial dimension into a circle S¹. In grand unified cosmologies, all N &gt; 3 dimensions remain open only above <strong>~10¹⁷ GeV</strong> before compactifying at <strong>t ~ 10⁻⁴⁰ s</strong> to scale L ~ α*^(1/2) L_P (~10⁻³³ cm).
+          </p>
+        </div>
+
+        <div class="panel">
+          <span class="coord-label">RANDALL–SUNDRUM &amp; EÖT-WASH BOUNDS</span>
+          <h3 class="panel-title">Sub-Millimeter Torsion Constraints</h3>
+          <p class="prose-block">
+            Warped brane metrics ds² = e^(−2k|y|) η_μν dx^μ dx^ν + dy² suppress energy scales from 10¹⁹ GeV to 1 TeV. Precision Eöt-Wash torsional pendulum experiments testing Newton's 1/r² law constrain any extra spatial compactification radius to <strong>R* &lt; 38.6 μm</strong>.
+          </p>
+        </div>
+
+        <div class="panel">
+          <span class="coord-label">2016 THERMODYNAMIC PHASE TRANSITION</span>
+          <h3 class="panel-title">9D String Cooling &amp; Symmetry Breaking</h3>
+          <p class="prose-block">
+            Supercomputer simulations of 9D string thermodynamics show early-universe Helmholtz energy peaking at <strong>3 spatial dimensions</strong>. Below a critical temperature, the cosmos freezes into 3 expanding directions while 6 compact directions remain locked shut—mirroring liquid-to-ice phase freezing.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: 4D SIMULATION & ROTATIONAL ENGINE KINEMATICS             -->
+    <!-- =================================================================== -->
+    <section class="dashboard-section" id="section-kinematics" aria-labelledby="heading-kinematics">
+      <div class="panel-header">
+        <div>
+          <p class="coord-label">MODULE 03 · REAL-TIME 4D ENGINES · ℝ⁴ → ℝ³ → ℝ² PIPELINE</p>
+          <h2 class="section-heading" id="heading-kinematics">Perspective Projection vs. 3D Cross-Sectional Slicing</h2>
+        </div>
+        <div class="chip-group" role="group" aria-label="Select 4D simulation body">
+          <button type="button" class="chip-btn is-active" id="kin-body-tesseract" onclick="setKinBody('tesseract')">Tesseract (4D Box)</button>
+          <button type="button" class="chip-btn" id="kin-body-hypersphere" onclick="setKinBody('hypersphere')">Hypersphere (Glome S³)</button>
+          <button type="button" class="chip-btn" id="kin-body-24cell" onclick="setKinBody('24cell')">24-Cell (Octaplex)</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <!-- Left Viewport: Perspective Projection ("3D Shadow") -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Method A: Perspective Projection ("3D Shadow")</h3>
+              <span class="coord-label">x' = x / (1 − w/d_w) · TOPOLOGICAL CONNECTIVITY PRESERVED</span>
+            </div>
+            <span class="badge badge-brass">All Vertices Visible</span>
+          </div>
+          <div class="observation-well">
+            <canvas id="canvas-kin-proj" class="canvas-stage-compact" aria-label="4D perspective projection rendering"></canvas>
+          </div>
+          <p class="prose-block">
+            Collapses 4D coordinates into ℝ³ via division by (1 − w/d_w). Rotating in XW shifts vertex W-depths, making inner cells appear to expand and turn inside out while remaining mathematically rigid.
+          </p>
+        </div>
+
+        <!-- Right Viewport: Cross-Sectional Slicing (w = w_slice) -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Method B: Hyperplane Slice (w = w_slice)</h3>
+              <span class="coord-label" id="kin-slice-stats">INTERSECTING 3D MANIFOLD · EXACT CELL POLYGONS</span>
+            </div>
+            <span class="badge">Miegakure / 4D Toys Engine</span>
+          </div>
+          <div class="observation-well">
+            <canvas id="canvas-kin-slice" class="canvas-stage-compact" aria-label="3D cross-sectional slice of a 4D solid"></canvas>
+          </div>
+          <p class="prose-block" id="kin-slice-caption">
+            Only the intersection of the 4D solid with our 3D hyperplane (w = w_slice) manifests physically. As orientation changes, a tesseract's slice morphs from cubes to octahedra, tetrahedra, or hexagonal prisms.
+          </p>
+        </div>
+      </div>
+
+      <!-- Kinematics Controls & Live 4x4 Matrix -->
+      <div class="workspace-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Hyperplane Orientation &amp; W-Slice Controls</h3>
+            <button type="button" class="btn btn-secondary" onclick="resetKinematicsAngles()">Zero Angles</button>
+          </div>
+
+          <div class="control-stack">
+            <div class="control-field">
+              <div class="control-label-row">
+                <label class="mono-label" for="slider-kin-wslice">3D Hyperplane Position (w_slice)</label>
+                <span class="mono-readout sky" id="val-kin-wslice">0.00</span>
+              </div>
+              <input type="range" id="slider-kin-wslice" min="-1.35" max="1.35" step="0.02" value="0.00" oninput="updateKinControl('wSlice', this.value)">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label class="mono-label" for="slider-kin-xw">XW Rotation Angle (θ_XW)</label>
+                <span class="mono-readout" id="val-kin-xw">35°</span>
+              </div>
+              <input type="range" id="slider-kin-xw" min="-180" max="180" step="1" value="35" oninput="updateKinControl('xw', this.value)">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label class="mono-label" for="slider-kin-yw">YW Rotation Angle (θ_YW)</label>
+                <span class="mono-readout" id="val-kin-yw">25°</span>
+              </div>
+              <input type="range" id="slider-kin-yw" min="-180" max="180" step="1" value="25" oninput="updateKinControl('yw', this.value)">
+            </div>
+
+            <div class="control-field">
+              <div class="control-label-row">
+                <label class="mono-label" for="slider-kin-zw">ZW Rotation Angle (θ_ZW)</label>
+                <span class="mono-readout" id="val-kin-zw">0°</span>
+              </div>
+              <input type="range" id="slider-kin-zw" min="-180" max="180" step="1" value="0" oninput="updateKinControl('zw', this.value)">
+            </div>
+          </div>
+
+          <div class="chip-group">
+            <button type="button" class="chip-btn" id="btn-kin-autospin" onclick="toggleKinAutoSpin()">Auto-Animate 4D Spin</button>
+            <button type="button" class="chip-btn" id="btn-kin-autoslice" onclick="toggleKinAutoSlice()">Sweep W-Slice</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Live 4×4 Orthogonal SO(4) Rotation Matrix</h3>
+            <span class="badge badge-mint">det(M) = +1.000</span>
+          </div>
+
+          <div class="matrix-grid" id="kin-matrix-grid" aria-label="4 by 4 orthogonal rotation matrix">
+            <div class="matrix-cell">1.000</div><div class="matrix-cell">0.000</div><div class="matrix-cell">0.000</div><div class="matrix-cell w-axis">0.000</div>
+            <div class="matrix-cell">0.000</div><div class="matrix-cell">1.000</div><div class="matrix-cell">0.000</div><div class="matrix-cell w-axis">0.000</div>
+            <div class="matrix-cell">0.000</div><div class="matrix-cell">0.000</div><div class="matrix-cell">1.000</div><div class="matrix-cell w-axis">0.000</div>
+            <div class="matrix-cell w-axis">0.000</div><div class="matrix-cell w-axis">0.000</div><div class="matrix-cell w-axis">0.000</div><div class="matrix-cell w-axis">1.000</div>
+          </div>
+
+          <div class="finding-strip">
+            <span class="coord-label">GAME ENGINE ARCHITECTURE (ZUCCONI &amp; TEN BOSCH)</span>
+            <p class="prose-block">
+              Rather than 5×5 affine matrices, engines apply <strong>4×4 matrices (or Cl₄,₀ Clifford rotors)</strong> strictly for rotations to avoid gimbal lock, while computing 4D translation and scaling component-wise. In 4D, linked 1D rings can be unbound without cutting and chiral enantiomorphs flipped via hyperplane rotation.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: QUANTUM PHYSICS & 4D SUPERFLUID VORTICES                 -->
+    <!-- =================================================================== -->
+    <section class="dashboard-section" id="section-vortices" aria-labelledby="heading-vortices">
+      <div class="panel-header">
+        <div>
+          <p class="coord-label">MODULE 04 · 4D GROSS–PITAEVSKII EQUATION · MCCANNA &amp; PRICE (2021)</p>
+          <h2 class="section-heading" id="heading-vortices">Quantum Vortices &amp; Double-Rotation Surfaces in 4D Superfluids</h2>
+        </div>
+        <div class="chip-group" role="group" aria-label="Select 4D superfluid rotation regime">
+          <button type="button" class="chip-btn" id="vortex-btn-simple" onclick="setVortexRegime('simple')">Simple Rotation (Ω₂ = 0)</button>
+          <button type="button" class="chip-btn is-active" id="vortex-btn-equal" onclick="setVortexRegime('equal')">Equal Double (Ω₁ = Ω₂)</button>
+          <button type="button" class="chip-btn" id="vortex-btn-unequal" onclick="setVortexRegime('unequal')">Unequal Double (Ω₂ &gt; Ω₁)</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <!-- Left: 3D Cross-Section of 4D Vortex Core Surfaces -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">3D Cross-Section of 4D Vortex Core Planes</h3>
+              <span class="coord-label" id="vortex-3d-label">w_slice = 0.00 · ORTHOGONAL INTERSECTING PLANES (ℤ × ℤ)</span>
+            </div>
+            <span class="badge badge-brass">Colored by W-Slice</span>
+          </div>
+          <div class="observation-well">
+            <canvas id="canvas-vortex-3d" class="canvas-stage-compact" aria-label="3D cross section of 4D superfluid vortex planes"></canvas>
+          </div>
+          <div class="control-field">
+            <div class="control-label-row">
+              <label class="mono-label" for="slider-vortex-w">W-Axis Cross-Section Slice (w)</label>
+              <span class="mono-readout sky" id="val-vortex-w">0.00 ξ</span>
+            </div>
+            <input type="range" id="slider-vortex-w" min="-1.20" max="1.20" step="0.04" value="0.00" oninput="updateVortexControl('w', this.value)">
+          </div>
+          <p class="prose-block" id="vortex-3d-desc">
+            In equal-frequency double rotation, the x–y vortex core (z = w = 0) appears as a disc only at w = 0, while the z–w vortex core (x = y = 0) persists as a line across every w-slice—intersecting at a single point at the origin.
+          </p>
+        </div>
+
+        <!-- Right: Radial Density Profile |ψ(r1, r2)|^2 Heatmap -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">Superfluid Density Profile ρ(r₁, r₂) = |ψ|²</h3>
+              <span class="coord-label">GPE ANSATZ: ψ(r) = f(r₁, r₂) e^(i k₁θ₁ + i k₂θ₂)</span>
+            </div>
+            <span class="badge badge-mint" id="vortex-winding-badge">Winding (k₁, k₂) = (1, 1)</span>
+          </div>
+          <div class="observation-well">
+            <canvas id="canvas-vortex-density" class="canvas-stage-compact" aria-label="2D polar radii density profile of 4D superfluid vortex"></canvas>
+          </div>
+          <div class="split-grid">
+            <div class="control-field">
+              <div class="control-label-row">
+                <label class="mono-label" for="slider-vortex-ratio">Frequency Ratio (Ω₂ / Ω₁)</label>
+                <span class="mono-readout" id="val-vortex-ratio">1.00</span>
+              </div>
+              <input type="range" id="slider-vortex-ratio" min="0.00" max="2.00" step="0.05" value="1.00" oninput="updateVortexControl('ratio', this.value)">
+            </div>
+            <div class="control-field">
+              <div class="control-label-row">
+                <label class="mono-label" for="slider-vortex-k">Phase Winding (k₁, k₂)</label>
+                <span class="mono-readout sky" id="val-vortex-k">k = 1</span>
+              </div>
+              <input type="range" id="slider-vortex-k" min="1" max="3" step="1" value="1" oninput="updateVortexControl('k', this.value)">
+            </div>
+          </div>
+          <p class="prose-block" id="vortex-density-desc">
+            Density depletes to zero along r₁ = 0 and r₂ = 0. Near the intersection (0, 0), the exact 4D GPE solution deviates from the separable product f₁(r₁)f₁(r₂). When Ω₂ ≠ Ω₁, the planes skew and curve smoothly to avoid intersecting.
+          </p>
+        </div>
+      </div>
+
+      <!-- Dimensional Vortex Phenomenology Cards -->
+      <div class="card-grid">
+        <div class="panel">
+          <span class="coord-label">2D SUPERFLUIDS</span>
+          <h3 class="panel-title">Point Vortices (0D Core)</h3>
+          <p class="prose-block">
+            Simple rotation stabilizes point defects where density vanishes at r = 0, classified by integer winding number ℤ and analogous to the 2D Quantum Hall first Chern number.
+          </p>
+        </div>
+        <div class="panel">
+          <span class="coord-label">3D SUPERFLUIDS</span>
+          <h3 class="panel-title">Vortex Lines &amp; Reconnection (1D Core)</h3>
+          <p class="prose-block">
+            Simple rotation extends point cores into 1D vortex lines. Two lines in 3D do not generically form stationary intersecting states—they collide and dynamically reconnect.
+          </p>
+        </div>
+        <div class="panel">
+          <span class="coord-label">4D SUPERFLUIDS &amp; SYNTHETIC DIMENSIONS</span>
+          <h3 class="panel-title">Intersecting &amp; Curved 2D Surfaces</h3>
+          <p class="prose-block">
+            Two 2D planes generically intersect at a single point in ℝ⁴. Equal double rotation stabilizes orthogonal intersecting planes (ℤ × ℤ, second Chern invariant C₂), while unequal rotation produces skewed, smoothly curved surfaces realizable via cold-atom synthetic dimensions.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 5: SYSTEMIC SYNTHESIS MATRIX (R3 vs R4)                     -->
+    <!-- =================================================================== -->
+    <section class="dashboard-section" id="section-synthesis" aria-labelledby="heading-synthesis">
+      <div class="panel-header">
+        <div>
+          <p class="coord-label">MODULE 05 · CROSS-DISCIPLINARY COMPARISON</p>
+          <h2 class="section-heading" id="heading-synthesis">Systemic Synthesis: Three-Dimensional vs. Four-Dimensional Space</h2>
+        </div>
+        <div class="chip-group">
+          <button type="button" class="chip-btn is-active" id="syn-filter-all" onclick="filterSynthesis('all')">All Disciplines</button>
+          <button type="button" class="chip-btn" id="syn-filter-math" onclick="filterSynthesis('math')">Mathematics &amp; Topology</button>
+          <button type="button" class="chip-btn" id="syn-filter-phys" onclick="filterSynthesis('physics')">Physics &amp; Cosmology</button>
+          <button type="button" class="chip-btn" id="syn-filter-sim" onclick="filterSynthesis('simulation')">Engines &amp; Cognition</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="control-field" style="max-width: 420px;">
+          <label class="mono-label" for="input-synthesis-search">Filter Parameters or Concepts</label>
+          <input type="text" id="input-synthesis-search" placeholder="Search e.g. SO(4), Huygens, 24-cell, knots…" oninput="searchSynthesis(this.value)">
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Domain</th>
+                <th>Three-Dimensional Space (ℝ³)</th>
+                <th>Four-Dimensional Space (ℝ⁴)</th>
+              </tr>
+            </thead>
+            <tbody id="synthesis-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer: Source Attribution -->
+    <footer class="dossier-footer">
+      <span class="coord-label">PRIMARY RESEARCH SOURCES &amp; TECHNICAL REFERENCES</span>
+      <p style="margin:0;">
+        Synthesized from J. D. Barrow &amp; F. J. Tipler, <em>The Anthropic Cosmological Principle</em> (dimensionality, Ehrenfest orbital &amp; atomic stability, Huygens wave equations, Kaluza–Klein cosmology); H. S. M. Coxeter &amp; J. Stillwell (regular convex 4-polytopes, 24-cell &amp; 120-cell quaternion geometry, Hopf fibrations); B. McCanna &amp; H. M. Price, <em>Superfluid Vortices in Four Spatial Dimensions</em> (Phys. Rev. Research 3, 023105, 2021 &amp; University of Birmingham thesis); A. Zucconi (<em>Unity 4D</em> rotation matrices &amp; projection pipelines) &amp; M. ten Bosch (<em>Miegakure</em>, <em>4D Toys</em>); and Eöt-Wash sub-millimeter torsion bounds (Adelberger et al.).
+      </p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. OBSERVATORY THEME TOKENS & GLOBAL STATE
+    // =========================================================================
+    const rootStyle = getComputedStyle(document.documentElement);
+    function cssToken(name, fallback) {
+      const v = rootStyle.getPropertyValue(name);
+      return v && v.trim() ? v.trim() : fallback;
+    }
+
+    const THEME = {
+      bg: cssToken('--background', '#0a101d'),
+      surfaceLow: cssToken('--surface-container-low', '#0e1626'),
+      surface: cssToken('--surface-container', '#111b2e'),
+      surfaceHigh: cssToken('--surface-container-high', '#17243c'),
+      text: cssToken('--on-surface', '#f2ece1'),
+      textMuted: cssToken('--on-surface-variant', '#9ba8bf'),
+      outline: cssToken('--outline', '#384d73'),
+      outlineVar: cssToken('--outline-variant', '#21304d'),
+      brass: cssToken('--data-1', '#dfaa5b'),
+      sky: cssToken('--data-2', '#7cc4e8'),
+      mint: cssToken('--data-3', '#52d19c'),
+      coral: cssToken('--data-4', '#e07a5f'),
+      context: cssToken('--data-context', '#4a5d80')
+    };
+
+    const APP_STATE = {
+      activeSection: 'polytopes',
+      polytope: '8cell',
+      polyProjection: 'perspective',
+      polyWColor: true,
+      polyPaused: false,
+      polyPreset: 'simple',
+      polyVel: { xw: 0.65, yz: 0.0, yw: 0.20, zw: 0.0 },
+      polyDw: 2.4,
+      physDim: 3,
+      orbitAngMom: 1.0,
+      waveSep: 1.2,
+      kinBody: 'tesseract',
+      kinWSlice: 0.0,
+      kinAngles: { xw: 35, yw: 25, zw: 0 },
+      kinAutoSpin: false,
+      kinAutoSlice: false,
+      vortexRegime: 'equal',
+      vortexW: 0.0,
+      vortexRatio: 1.0,
+      vortexK: 1,
+      synFilter: 'all',
+      synSearch: ''
+    };
+
+    let saveTimer = null;
+    function scheduleSaveState() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        persistAppState();
+      }, 250);
+    }
+
+    async function persistAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState(APP_STATE);
+      } catch (e) {
+        // Ignore persistence errors in standalone preview
+      }
+    }
+
+    function setStatusBanner(msg) {
+      const el = document.getElementById('observatory-status');
+      if (el) el.textContent = msg;
+    }
+
+    // =========================================================================
+    // 2. MATHEMATICAL ENGINE: 4D VECTORS, SO(4) MATRICES & ALL 6 4-POLYTOPES
+    // =========================================================================
+    const PHI = (1 + Math.sqrt(5)) / 2;
+    const INV_PHI = 1 / PHI;
+
+    function norm4(v) {
+      return Math.sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2] + v[3]*v[3]);
+    }
+    function normalize4(v) {
+      const n = norm4(v) || 1;
+      return [v[0]/n, v[1]/n, v[2]/n, v[3]/n];
+    }
+    function dot4(a, b) {
+      return a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
+    }
+
+    function identity4() {
+      return [
+        [1,0,0,0],
+        [0,1,0,0],
+        [0,0,1,0],
+        [0,0,0,1]
+      ];
+    }
+
+    function planeRotation4(i, j, theta) {
+      const m = identity4();
+      const c = Math.cos(theta);
+      const s = Math.sin(theta);
+      m[i][i] = c;  m[i][j] = -s;
+      m[j][i] = s;  m[j][j] = c;
+      return m;
+    }
+
+    function mulMat4(A, B) {
+      const R = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          R[r][c] = A[r][0]*B[0][c] + A[r][1]*B[1][c] + A[r][2]*B[2][c] + A[r][3]*B[3][c];
+        }
+      }
+      return R;
+    }
+
+    function transformMat4(M, v) {
+      return [
+        M[0][0]*v[0] + M[0][1]*v[1] + M[0][2]*v[2] + M[0][3]*v[3],
+        M[1][0]*v[0] + M[1][1]*v[1] + M[1][2]*v[2] + M[1][3]*v[3],
+        M[2][0]*v[0] + M[2][1]*v[1] + M[2][2]*v[2] + M[2][3]*v[3],
+        M[3][0]*v[0] + M[3][1]*v[1] + M[3][2]*v[2] + M[3][3]*v[3]
+      ];
+    }
+
+    function rotate4DPoint(v, angles) {
+      let x = v[0], y = v[1], z = v[2], w = v[3];
+      if (angles.xy) {
+        const c = Math.cos(angles.xy), s = Math.sin(angles.xy);
+        const nx = x*c - y*s, ny = x*s + y*c; x = nx; y = ny;
+      }
+      if (angles.yz) {
+        const c = Math.cos(angles.yz), s = Math.sin(angles.yz);
+        const ny = y*c - z*s, nz = y*s + z*c; y = ny; z = nz;
+      }
+      if (angles.xz) {
+        const c = Math.cos(angles.xz), s = Math.sin(angles.xz);
+        const nx = x*c - z*s, nz = x*s + z*c; x = nx; z = nz;
+      }
+      if (angles.xw) {
+        const c = Math.cos(angles.xw), s = Math.sin(angles.xw);
+        const nx = x*c - w*s, nw = x*s + w*c; x = nx; w = nw;
+      }
+      if (angles.yw) {
+        const c = Math.cos(angles.yw), s = Math.sin(angles.yw);
+        const ny = y*c - w*s, nw = y*s + w*c; y = ny; w = nw;
+      }
+      if (angles.zw) {
+        const c = Math.cos(angles.zw), s = Math.sin(angles.zw);
+        const nz = z*c - w*s, nw = z*s + w*c; z = nz; w = nw;
+      }
+      return [x, y, z, w];
+    }
+
+    // Helper: generate unique permutations of a 4-tuple (evenOnly = true gives alternating group A4)
+    function permute4(arr, evenOnly) {
+      const idxPerms = [
+        [0,1,2,3,true],[0,1,3,2,false],[0,2,1,3,false],[0,2,3,1,true],
+        [0,3,1,2,true],[0,3,2,1,false],[1,0,2,3,false],[1,0,3,2,true],
+        [1,2,0,3,true],[1,2,3,0,false],[1,3,0,2,false],[1,3,2,0,true],
+        [2,0,1,3,true],[2,0,3,1,false],[2,1,0,3,false],[2,1,3,0,true],
+        [2,3,0,1,true],[2,3,1,0,false],[3,0,1,2,false],[3,0,2,1,true],
+        [3,1,0,2,true],[3,1,2,0,false],[3,2,0,1,false],[3,2,1,0,true]
+      ];
+      const out = [];
+      const seen = new Set();
+      for (const p of idxPerms) {
+        if (evenOnly && !p[4]) continue;
+        const tup = [arr[p[0]], arr[p[1]], arr[p[2]], arr[p[3]]];
+        const key = tup.map(n => n.toFixed(6)).join(',');
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(tup);
+        }
+      }
+      return out;
+    }
+
+    function signCombos(baseVec) {
+      const out = [];
+      const seen = new Set();
+      for (let mask = 0; mask < 16; mask++) {
+        const v = [
+          (mask & 1) ? -baseVec[0] : baseVec[0],
+          (mask & 2) ? -baseVec[1] : baseVec[1],
+          (mask & 4) ? -baseVec[2] : baseVec[2],
+          (mask & 8) ? -baseVec[3] : baseVec[3]
+        ];
+        const key = v.map(n => (Math.abs(n) < 1e-9 ? 0 : n).toFixed(6)).join(',');
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(v);
+        }
+      }
+      return out;
+    }
+
+    function buildEdgesByMaxDot(verts) {
+      let maxDot = -2;
+      const n = verts.length;
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const d = dot4(verts[i], verts[j]);
+          if (d < 0.9999 && d > maxDot) maxDot = d;
+        }
+      }
+      const edges = [];
+      const tol = 0.005;
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          if (Math.abs(dot4(verts[i], verts[j]) - maxDot) < tol) {
+            edges.push([i, j]);
+          }
+        }
+      }
+      return edges;
+    }
+
+    function build5Cell() {
+      const s5 = 1 / Math.sqrt(5);
+      const raw = [
+        [1, 1, 1, -s5],
+        [1, -1, -1, -s5],
+        [-1, 1, -1, -s5],
+        [-1, -1, 1, -s5],
+        [0, 0, 0, 4 * s5]
+      ];
+      const vertices = raw.map(normalize4);
+      const edges = [];
+      for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) edges.push([i, j]);
+      return {
+        name: `5-Cell (4-Simplex) · {3,3,3}`,
+        stats: `5 VERTICES · 10 EDGES · 10 FACES · 5 TETRAHEDRAL CELLS`,
+        desc: `The 4-simplex ({3,3,3}) is the simplest regular 4-polytope, bounded by 5 tetrahedral cells. Every vertex connects to all 4 others, and 120 disjoint 5-cells can be inscribed inside the 120-cell.`,
+        algebra: `Symmetry group A₄ (order 120). Self-dual. Its edges form chords of length √2.5 inside a unit-radius 120-cell.`,
+        vertices,
+        edges
+      };
+    }
+
+    function build8Cell() {
+      const vertices = [];
+      for (let m = 0; m < 16; m++) {
+        vertices.push([
+          (m & 1) ? 0.5 : -0.5,
+          (m & 2) ? 0.5 : -0.5,
+          (m & 4) ? 0.5 : -0.5,
+          (m & 8) ? 0.5 : -0.5
+        ]);
+      }
+      const edges = [];
+      for (let i = 0; i < 16; i++) {
+        for (let bit = 0; bit < 4; bit++) {
+          const j = i ^ (1 << bit);
+          if (i < j) edges.push([i, j]);
+        }
+      }
+      // Build 8 cubic cells (each cell fixes 1 coordinate to ±0.5, giving 12 edges)
+      const cells = [];
+      for (let axis = 0; axis < 4; axis++) {
+        for (const sign of [-1, 1]) {
+          const cellVerts = [];
+          for (let i = 0; i < 16; i++) {
+            if (((i >> axis) & 1 ? 1 : -1) === sign) cellVerts.push(i);
+          }
+          const cellEdges = [];
+          for (let a = 0; a < cellVerts.length; a++) {
+            for (let b = a + 1; b < cellVerts.length; b++) {
+              const diff = cellVerts[a] ^ cellVerts[b];
+              if (diff && (diff & (diff - 1)) === 0) {
+                cellEdges.push([cellVerts[a], cellVerts[b]]);
+              }
+            }
+          }
+          cells.push(cellEdges);
+        }
+      }
+      return {
+        name: `8-Cell (Tesseract) · {4,3,3}`,
+        stats: `16 VERTICES · 32 EDGES · 24 SQUARE FACES · 8 CUBIC CELLS`,
+        desc: `The tesseract ({4,3,3}) is bounded by 8 mutually perpendicular cubic cells. Under an XW hyperplane rotation, the inner cube appears to expand and flip inside out while remaining completely rigid in ℝ⁴.`,
+        algebra: `Symmetry group B₄ (order 384). Radially equilateral (edge = long radius). Tiles ℝ⁴ via the {4,3,3,4} tesseractic honeycomb.`,
+        vertices,
+        edges,
+        cells
+      };
+    }
+
+    function build16Cell() {
+      const vertices = [];
+      for (let axis = 0; axis < 4; axis++) {
+        for (const s of [-1, 1]) {
+          const v = [0, 0, 0, 0];
+          v[axis] = s;
+          vertices.push(v);
+        }
+      }
+      const edges = [];
+      for (let i = 0; i < 8; i++) {
+        for (let j = i + 1; j < 8; j++) {
+          if (Math.floor(i / 2) !== Math.floor(j / 2)) edges.push([i, j]);
+        }
+      }
+      return {
+        name: `16-Cell (4-Orthoplex) · {3,3,4}`,
+        stats: `8 VERTICES · 24 EDGES · 32 TRIANGULAR FACES · 16 TETRAHEDRAL CELLS`,
+        desc: `Dual to the tesseract, the 16-cell ({3,3,4}) has 8 vertices along the ±x, ±y, ±z, ±w coordinate axes. Three disjoint 16-cells form the convex hull of a 24-cell.`,
+        algebra: `Symmetry group B₄ (order 384). Forms the {3,3,4,3} regular honeycomb of ℝ⁴, dual to the 24-cell honeycomb.`,
+        vertices,
+        edges
+      };
+    }
+
+    function build24Cell() {
+      const vertices = [];
+      for (let axis = 0; axis < 4; axis++) {
+        for (const s of [-1, 1]) {
+          const v = [0, 0, 0, 0];
+          v[axis] = s;
+          vertices.push(v);
+        }
+      }
+      for (let m = 0; m < 16; m++) {
+        vertices.push([
+          (m & 1) ? 0.5 : -0.5,
+          (m & 2) ? 0.5 : -0.5,
+          (m & 4) ? 0.5 : -0.5,
+          (m & 8) ? 0.5 : -0.5
+        ]);
+      }
+      const edges = buildEdgesByMaxDot(vertices);
+      // 24 octahedral cells: each octahedral cell has 6 vertices around a dual-vertex center
+      // Centers of the 24 octahedral cells are (±1,±1,0,0)/sqrt(2) perms (scaled)
+      const cellCenters = [];
+      for (let a = 0; a < 4; a++) {
+        for (let b = a + 1; b < 4; b++) {
+          for (const sa of [-1, 1]) {
+            for (const sb of [-1, 1]) {
+              const c = [0, 0, 0, 0];
+              c[a] = sa; c[b] = sb;
+              cellCenters.push(normalize4(c));
+            }
+          }
+        }
+      }
+      const cells = [];
+      for (const c of cellCenters) {
+        const cellVerts = [];
+        for (let i = 0; i < vertices.length; i++) {
+          if (dot4(vertices[i], c) > 0.65) cellVerts.push(i);
+        }
+        const cellEdges = [];
+        for (const [u, v] of edges) {
+          if (cellVerts.includes(u) && cellVerts.includes(v)) cellEdges.push([u, v]);
+        }
+        cells.push(cellEdges);
+      }
+      return {
+        name: `24-Cell (Icositetrachoron) · {3,4,3}`,
+        stats: `24 VERTICES · 96 EDGES · 96 TRIANGULAR FACES · 24 OCTAHEDRAL CELLS`,
+        desc: `Unique to four dimensions, the self-dual 24-cell ({3,4,3}) has no 3D Platonic analogue. Its 24 vertices form the unit Hurwitz quaternions, representing the 24 symmetries of a regular tetrahedron.`,
+        algebra: `Symmetry group F₄ (order 1,152). Edge length equals radius. Voronoi cell of the D₄ lattice, tiling ℝ⁴ in the {3,4,3,3} honeycomb.`,
+        vertices,
+        edges,
+        cells
+      };
+    }
+
+    function build600Cell() {
+      const vertices = [];
+      for (let axis = 0; axis < 4; axis++) {
+        for (const s of [-1, 1]) {
+          const v = [0, 0, 0, 0]; v[axis] = s; vertices.push(v);
+        }
+      }
+      for (let m = 0; m < 16; m++) {
+        vertices.push([
+          (m & 1) ? 0.5 : -0.5,
+          (m & 2) ? 0.5 : -0.5,
+          (m & 4) ? 0.5 : -0.5,
+          (m & 8) ? 0.5 : -0.5
+        ]);
+      }
+      const base = [PHI / 2, 0.5, INV_PHI / 2, 0];
+      const perms = permute4(base, true);
+      for (const p of perms) {
+        for (const v of signCombos(p)) vertices.push(v);
+      }
+      const edges = buildEdgesByMaxDot(vertices);
+      return {
+        name: `600-Cell (Hexacosichoron) · {3,3,5}`,
+        stats: `120 VERTICES · 720 EDGES · 1,200 TRIANGULAR FACES · 600 TETRAHEDRAL CELLS`,
+        desc: `The four-dimensional cousin of the icosahedron, bounded by 600 regular tetrahedra. Its 120 vertices partition into 20 disjoint 30-cell Boerdijk–Coxeter helix rings forming a discrete Hopf fibration.`,
+        algebra: `Symmetry group H₄ (order 14,400). Dual to the 120-cell. Characteristic edge-rotation takes place along 5π-circumference helical isoclines.`,
+        vertices,
+        edges
+      };
+    }
+
+    function build120Cell() {
+      const raw = [];
+      const pushFamily = (tuple, evenOnly) => {
+        const perms = permute4(tuple, evenOnly);
+        for (const p of perms) {
+          for (const v of signCombos(p)) raw.push(v);
+        }
+      };
+      const rt5 = Math.sqrt(5);
+      const phi2 = PHI * PHI;
+      const invPhi2 = INV_PHI * INV_PHI;
+      pushFamily([2, 2, 0, 0], false);
+      pushFamily([rt5, 1, 1, 1], false);
+      pushFamily([invPhi2, PHI, PHI, PHI], false);
+      pushFamily([phi2, INV_PHI, INV_PHI, INV_PHI], false);
+      pushFamily([0, invPhi2, 1, phi2], true);
+      pushFamily([0, INV_PHI, PHI, rt5], true);
+      pushFamily([INV_PHI, 1, PHI, 2], true);
+
+      const vertices = raw.map(normalize4);
+      const edges = buildEdgesByMaxDot(vertices);
+      return {
+        name: `120-Cell (Dodecaplex) · {5,3,3}`,
+        stats: `600 VERTICES · 1,200 EDGES · 720 PENTAGONAL FACES · 120 DODECAHEDRAL CELLS`,
+        desc: `The crown of regular 4-polytopes, bounded by 120 dodecahedra with dihedral angle 144°. Its 600 vertices arise as quaternion products of inscribed 5-cell, 24-cell, and 600-cell coordinates.`,
+        algebra: `Symmetry group H₄ (order 14,400). Convex hull of 5 disjoint 600-cells, 25 disjoint 24-cells, 75 disjoint 16-cells, or 120 disjoint 5-cells.`,
+        vertices,
+        edges
+      };
+    }
+
+    const POLYTOPES = {
+      '5cell': build5Cell(),
+      '8cell': build8Cell(),
+      '16cell': build16Cell(),
+      '24cell': build24Cell(),
+      '600cell': build600Cell(),
+      '120cell': build120Cell()
+    };
+
+    // =========================================================================
+    // 3. CANVAS UTILITY & COLOR INTERPOLATION
+    // =========================================================================
+    function sizeCanvasToDisplay(canvas) {
+      if (!canvas) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return null;
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    }
+    const RGB_BRASS = hexToRgb(THEME.brass);
+    const RGB_SKY = hexToRgb(THEME.sky);
+    const RGB_MINT = hexToRgb(THEME.mint);
+    const RGB_CORAL = hexToRgb(THEME.coral);
+
+    function lerpRgba(c1, c2, t, alpha) {
+      const clampT = Math.max(0, Math.min(1, t));
+      const r = Math.round(c1[0] + (c2[0] - c1[0]) * clampT);
+      const g = Math.round(c1[1] + (c2[1] - c1[1]) * clampT);
+      const b = Math.round(c1[2] + (c2[2] - c1[2]) * clampT);
+      return `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+    }
+
+    // =========================================================================
+    // 4. SECTION 1: 4D POLYTOPE OBSERVATORY RENDERER
+    // =========================================================================
+    let polyAngles = { xy: 0.35, yz: 0.25, xz: 0.45, xw: 0.5, yw: 0.2, zw: 0 };
+    let lastPolyTime = performance.now();
+
+    function selectPolytope(key) {
+      if (!POLYTOPES[key]) return;
+      APP_STATE.polytope = key;
+      for (const k of Object.keys(POLYTOPES)) {
+        const btn = document.getElementById('poly-btn-' + k);
+        if (btn) btn.classList.toggle('is-active', k === key);
+      }
+      const rows = document.querySelectorAll('#polytope-table-body tr');
+      rows.forEach(r => r.classList.toggle('is-highlighted', r.dataset.poly === key));
+
+      const p = POLYTOPES[key];
+      const titleEl = document.getElementById('poly-viewport-title');
+      const subEl = document.getElementById('poly-viewport-subtitle');
+      const descEl = document.getElementById('poly-description');
+      const algEl = document.getElementById('poly-algebra-note');
+      if (titleEl) titleEl.textContent = p.name;
+      if (subEl) subEl.textContent = p.stats;
+      if (descEl) descEl.textContent = p.desc;
+      if (algEl) algEl.textContent = p.algebra;
+      scheduleSaveState();
+    }
+
+    function setPolyProjection(mode) {
+      APP_STATE.polyProjection = mode;
+      const bP = document.getElementById('btn-poly-proj-persp');
+      const bO = document.getElementById('btn-poly-proj-ortho');
+      if (bP) bP.classList.toggle('is-active', mode === 'perspective');
+      if (bO) bO.classList.toggle('is-active', mode === 'orthographic');
+      scheduleSaveState();
+    }
+
+    function togglePolyWColor() {
+      APP_STATE.polyWColor = !APP_STATE.polyWColor;
+      const btn = document.getElementById('btn-poly-wcolor');
+      if (btn) btn.classList.toggle('is-active', APP_STATE.polyWColor);
+      scheduleSaveState();
+    }
+
+    function togglePolyPause() {
+      APP_STATE.polyPaused = !APP_STATE.polyPaused;
+      const btn = document.getElementById('btn-poly-pause');
+      if (btn) {
+        btn.textContent = APP_STATE.polyPaused ? 'Resume' : 'Pause';
+        btn.classList.toggle('is-active', APP_STATE.polyPaused);
+      }
+    }
+
+    function setPolyRotationPreset(preset) {
+      APP_STATE.polyPreset = preset;
+      const map = {
+        simple: { xw: 0.70, yz: 0.00, yw: 0.00, zw: 0.00 },
+        double: { xw: 0.75, yz: 0.40, yw: 0.25, zw: 0.00 },
+        left:   { xw: 0.65, yz: 0.65, yw: 0.00, zw: 0.00 },
+        right:  { xw: 0.65, yz: -0.65, yw: 0.00, zw: 0.00 }
+      };
+      const vel = map[preset] || map.simple;
+      APP_STATE.polyVel = { ...vel };
+      ['simple', 'double', 'left', 'right'].forEach(k => {
+        const b = document.getElementById('rot-preset-' + k);
+        if (b) b.classList.toggle('is-active', k === preset);
+      });
+      syncPolySlidersUI();
+      scheduleSaveState();
+    }
+
+    function syncPolySlidersUI() {
+      const pairs = [
+        ['xw', 'slider-poly-xw', 'val-poly-xw', ' rad/s'],
+        ['yz', 'slider-poly-yz', 'val-poly-yz', ' rad/s'],
+        ['yw', 'slider-poly-yw', 'val-poly-yw', ' rad/s'],
+        ['zw', 'slider-poly-zw', 'val-poly-zw', ' rad/s']
+      ];
+      for (const [key, sId, vId, unit] of pairs) {
+        const s = document.getElementById(sId);
+        const v = document.getElementById(vId);
+        const val = APP_STATE.polyVel[key];
+        if (s) s.value = val;
+        if (v) v.textContent = val.toFixed(2) + unit;
+      }
+      const sDw = document.getElementById('slider-poly-dw');
+      const vDw = document.getElementById('val-poly-dw');
+      if (sDw) sDw.value = APP_STATE.polyDw;
+      if (vDw) vDw.textContent = APP_STATE.polyDw.toFixed(2);
+    }
+
+    function updatePolySlider(axis, rawVal) {
+      const val = parseFloat(rawVal);
+      if (axis === 'dw') {
+        APP_STATE.polyDw = val;
+        const v = document.getElementById('val-poly-dw');
+        if (v) v.textContent = val.toFixed(2);
+      } else {
+        APP_STATE.polyVel[axis] = val;
+        const v = document.getElementById('val-poly-' + axis);
+        if (v) v.textContent = val.toFixed(2) + ' rad/s';
+      }
+      scheduleSaveState();
+    }
+
+    function renderPolytopeCanvas(dt) {
+      if (APP_STATE.activeSection !== 'polytopes') return;
+      const canvas = document.getElementById('canvas-polytope');
+      const info = sizeCanvasToDisplay(canvas);
+      if (!info) return;
+      const { ctx, w, h } = info;
+
+      if (!APP_STATE.polyPaused) {
+        polyAngles.xw += APP_STATE.polyVel.xw * dt;
+        polyAngles.yz += APP_STATE.polyVel.yz * dt;
+        polyAngles.yw += APP_STATE.polyVel.yw * dt;
+        polyAngles.zw += APP_STATE.polyVel.zw * dt;
+      }
+
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle astronomical polar grid
+      const cx = w / 2, cy = h / 2;
+      const scale = Math.min(w, h) * 0.34;
+      ctx.strokeStyle = THEME.outlineVar;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      for (const rMul of [0.45, 0.9, 1.3]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, scale * rMul, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      const poly = POLYTOPES[APP_STATE.polytope];
+      const dw = APP_STATE.polyDw;
+      const persp = APP_STATE.polyProjection === 'perspective';
+      const camZ = 3.2;
+
+      const proj = new Array(poly.vertices.length);
+      for (let i = 0; i < poly.vertices.length; i++) {
+        const r4 = rotate4DPoint(poly.vertices[i], polyAngles);
+        const wFactor = persp ? (1 / Math.max(0.3, 1 - r4[3] / dw)) : 1.0;
+        const x3 = r4[0] * wFactor;
+        const y3 = r4[1] * wFactor;
+        const z3 = r4[2] * wFactor;
+        const p3 = camZ / (camZ - z3 * 0.45);
+        proj[i] = {
+          sx: cx + x3 * p3 * scale,
+          sy: cy - y3 * p3 * scale,
+          w4: r4[3],
+          z3
+        };
+      }
+
+      const isDense = poly.edges.length > 400;
+      const baseAlpha = isDense ? 0.38 : 0.78;
+      ctx.lineWidth = isDense ? 1.05 : 1.55;
+
+      // Sort edges back-to-front by z3 for cleaner layering
+      const edgeItems = poly.edges.map(([a, b]) => {
+        const pa = proj[a], pb = proj[b];
+        return { pa, pb, z: (pa.z3 + pb.z3) * 0.5, w: (pa.w4 + pb.w4) * 0.5 };
+      });
+      edgeItems.sort((a, b) => a.z - b.z);
+
+      for (const e of edgeItems) {
+        if (APP_STATE.polyWColor) {
+          const wt = (e.w + 0.85) / 1.7;
+          ctx.strokeStyle = lerpRgba(RGB_SKY, RGB_BRASS, wt, baseAlpha);
+        } else {
+          ctx.strokeStyle = lerpRgba(RGB_BRASS, RGB_BRASS, 0, baseAlpha);
+        }
+        ctx.beginPath();
+        ctx.moveTo(e.pa.sx, e.pa.sy);
+        ctx.lineTo(e.pb.sx, e.pb.sy);
+        ctx.stroke();
+      }
+
+      // Draw vertices (smaller for 600/120-cell)
+      const vRadius = isDense ? 1.8 : 3.2;
+      for (const p of proj) {
+        const wt = (p.w4 + 0.85) / 1.7;
+        ctx.fillStyle = APP_STATE.polyWColor
+          ? lerpRgba(RGB_SKY, RGB_BRASS, wt, 0.95)
+          : THEME.brass;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, vRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Corner HUD
+      ctx.fillStyle = THEME.textMuted;
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      ctx.fillText(`PROJECTION: ${persp ? 'PERSPECTIVE (d_w=' + dw.toFixed(1) + ')' : 'ORTHOGRAPHIC'}`, 14, 22);
+      ctx.fillStyle = THEME.brass;
+      ctx.fillText(`NEAR W > 0`, 14, h - 14);
+      ctx.fillStyle = THEME.sky;
+      ctx.fillText(`FAR W < 0`, 105, h - 14);    }
+
+    // =========================================================================
+    // 5. SECTION 2: COSMOLOGY & DIMENSIONAL PHYSICS SIMULATIONS
+    // =========================================================================
+    let orbitState = { r: 1.0, theta: 0, vr: 0, trail: [], collapsed: false, escaped: false };
+    let wavePulses = [];
+    let waveClock = 0;
+
+    function setPhysicsDimension(d) {
+      APP_STATE.physDim = d;
+      for (const dim of [2, 3, 4, 5]) {
+        const b = document.getElementById('dim-btn-' + dim);
+        if (b) b.classList.toggle('is-active', dim === d);
+      }
+
+      const forceLabel = document.getElementById('cosmo-force-label');
+      const waveLabel = document.getElementById('cosmo-wave-label');
+      const orbitText = document.getElementById('orbit-finding-text');
+      const waveText = document.getElementById('wave-finding-text');
+
+      const forceMap = {
+        2: {
+          lbl: `d = 2 · F(r) ∝ 1/r · LOGARITHMIC POTENTIAL`,
+          txt: `In d = 2, Gauss's law over S¹ yields F(r) ∝ 1/r and V(r) ∝ +ln(r). Bound orbits exist, yet no escape velocity exists—all masses remain trapped in an infinite logarithmic well.`
+        },
+        3: {
+          lbl: `d = 3 · F(r) ∝ 1/r² · STABLE KEPLERIAN WELL`,
+          txt: `In d = 3, Gauss's law over S² yields F(r) ∝ 1/r². The effective potential V_eff(r) = −k/r + L²/(2mr²) forms a true stable minimum, permitting closed Keplerian ellipses and bounded quantum atoms.`
+        },
+        4: {
+          lbl: `d = 4 · F(r) ∝ 1/r³ · INVERSE-CUBE COLLAPSE`,
+          txt: `In d = 4, Gauss's law over S³ gives F(r) ∝ 1/r³ and V_eff(r) ∝ (L²/2m − k)/r². Without a local potential minimum, circular orbits are unstable: tiny perturbations plunge into the center or spiral away, and relativistic atomic energy E → −1/r² is unbounded below.`
+        },
+        5: {
+          lbl: `d = 5 · F(r) ∝ 1/r⁴ · RAPID SINGULARITY FALL`,
+          txt: `In d = 5, F(r) ∝ 1/r⁴ makes the attractive −k/r³ term dominate the +L²/r² centrifugal barrier at small r. Both planetary systems and bound quantum orbitals collapse catastrophically.`
+        }
+      };
+
+      const waveMap = {
+        2: {
+          lbl: `d = 2 · EVEN DIMENSION · HUYGENS FAILS (PERSISTENT WAKE)`,
+          txt: `In d = 2, waves leave a continuous interior wake behind the wavefront (like ripples on a pond). Signals smear across time, preventing sharp reverberation-free optical communication.`
+        },
+        3: {
+          lbl: `d = 3 · ODD DIMENSION · SHARP LIGHT-CONE PULSE`,
+          txt: `Only d = 3 obeys Strong Huygens' Principle cleanly without higher-derivative distortion: the Green's function sits strictly on r = ct, allowing crisp optical and acoustic signaling.`
+        },
+        4: {
+          lbl: `d = 4 · EVEN DIMENSION · HUYGENS FAILS (REVERBERATION NOISE)`,
+          txt: `In d = 4, the Green's function is nonzero throughout the interior of the light cone (r ≤ ct). Every flash of light leaves an enduring tail, filling hyperspace with overlapping reverberation.`
+        },
+        5: {
+          lbl: `d = 5 · ODD DIMENSION · DERIVATIVE DISPERSION f', f''`,
+          txt: `Although odd d ≥ 5 lacks an interior tail, Barrow & Tipler show spherical wave solutions carry f' and f'' derivative terms (just as in 7D) that strongly distort signals at large r.`
+        }
+      };
+
+      if (forceLabel) forceLabel.textContent = forceMap[d].lbl;
+      if (orbitText) orbitText.textContent = forceMap[d].txt;
+      if (waveLabel) waveLabel.textContent = waveMap[d].lbl;
+      if (waveText) waveText.textContent = waveMap[d].txt;
+
+      launchOrbitExperiment();
+      emitWavePulse();
+      scheduleSaveState();
+    }
+
+    function updateOrbitAngMom(val) {
+      APP_STATE.orbitAngMom = parseFloat(val);
+      const el = document.getElementById('val-orbit-angmom');
+      if (el) el.textContent = APP_STATE.orbitAngMom.toFixed(2) + ' L₀';
+      launchOrbitExperiment();
+      scheduleSaveState();
+    }
+
+    function launchOrbitExperiment() {
+      orbitState = {
+        r: 1.0,
+        theta: 0,
+        vr: -0.06,
+        trail: [],
+        collapsed: false,
+        escaped: false
+      };
+    }
+
+    function stepAndRenderOrbit(dt) {
+      if (APP_STATE.activeSection !== 'cosmology') return;
+      const canvas = document.getElementById('canvas-orbit');
+      const info = sizeCanvasToDisplay(canvas);
+      if (!info) return;
+      const { ctx, w, h } = info;
+
+      const d = APP_STATE.physDim;
+      const L = APP_STATE.orbitAngMom;
+      const k = 1.0;
+
+      // Sub-step symplectic Euler integration
+      if (!orbitState.collapsed && !orbitState.escaped) {
+        const steps = 6;
+        const hStep = Math.min(dt, 0.04) * 1.4 / steps;
+        for (let s = 0; s < steps; s++) {
+          const r = Math.max(0.06, orbitState.r);
+          const fCentrifugal = (L * L) / Math.pow(r, 3);
+          const fGravity = k / Math.pow(r, d - 1);
+          const ar = fCentrifugal - fGravity;
+          orbitState.vr += ar * hStep;
+          orbitState.r += orbitState.vr * hStep;
+          orbitState.theta += (L / (r * r)) * hStep;
+
+          if (orbitState.r <= 0.11) {
+            orbitState.collapsed = true;
+            break;
+          }
+          if (orbitState.r >= 2.6) {
+            orbitState.escaped = true;
+            break;
+          }
+        }
+        orbitState.trail.push({
+          x: orbitState.r * Math.cos(orbitState.theta),
+          y: orbitState.r * Math.sin(orbitState.theta)
+        });
+        if (orbitState.trail.length > 260) orbitState.trail.shift();
+      }
+
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Split canvas: Left 52% = Orbit Space, Right 48% = V_eff(r) curve
+      const splitX = w * 0.52;
+      ctx.strokeStyle = THEME.outlineVar;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(splitX, 14);
+      ctx.lineTo(splitX, h - 14);
+      ctx.stroke();
+
+      // Left: Orbital Trajectory
+      const ocx = splitX * 0.5, ocy = h * 0.52;
+      const oScale = Math.min(splitX, h) * 0.25;
+      ctx.strokeStyle = THEME.outlineVar;
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.arc(ocx, ocy, oScale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Trail
+      if (orbitState.trail.length > 1) {
+        ctx.strokeStyle = (d === 3 || d === 2) ? THEME.sky : THEME.coral;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        orbitState.trail.forEach((pt, idx) => {
+          const px = ocx + pt.x * oScale;
+          const py = ocy - pt.y * oScale;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      // Central Mass
+      ctx.fillStyle = THEME.brass;
+      ctx.beginPath();
+      ctx.arc(ocx, ocy, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Orbiting body
+      const bx = ocx + orbitState.r * Math.cos(orbitState.theta) * oScale;
+      const by = ocy - orbitState.r * Math.sin(orbitState.theta) * oScale;
+      ctx.fillStyle = orbitState.collapsed ? THEME.coral : THEME.text;
+      ctx.beginPath();
+      ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = THEME.textMuted;
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      ctx.fillText(`ORBITAL PLANE (d=${d})`, 12, 22);
+      if (orbitState.collapsed) {
+        ctx.fillStyle = THEME.coral;
+        ctx.fillText(`SINGULARITY COLLAPSE (r → 0)`, 12, h - 14);
+      } else if (orbitState.escaped) {
+        ctx.fillStyle = THEME.coral;
+        ctx.fillText(`UNBOUND ESCAPE (r → ∞)`, 12, h - 14);
+      } else {
+        ctx.fillStyle = THEME.mint;
+        ctx.fillText(`r = ${orbitState.r.toFixed(2)} r₀`, 12, h - 14);
+      }
+
+      // Right: V_eff(r) Plot
+      const gx0 = splitX + 26, gx1 = w - 18;
+      const gy0 = 36, gy1 = h - 32;
+      const gMidY = (gy0 + gy1) * 0.5;
+      ctx.strokeStyle = THEME.outlineVar;
+      ctx.beginPath();
+      ctx.moveTo(gx0, gMidY);
+      ctx.lineTo(gx1, gMidY);
+      ctx.moveTo(gx0, gy0);
+      ctx.lineTo(gx0, gy1);
+      ctx.stroke();
+
+      function vEff(r) {
+        const cent = (L * L) / (2 * r * r);
+        if (d === 2) return Math.log(r) + cent;
+        if (d === 3) return -1 / r + cent;
+        if (d === 4) return -1 / (2 * r * r) + cent;
+        return -1 / (3 * Math.pow(r, 3)) + cent;
+      }
+
+      ctx.strokeStyle = (d === 3 || d === 2) ? THEME.brass : THEME.coral;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const samples = 90;
+      for (let i = 0; i <= samples; i++) {
+        const r = 0.25 + (i / samples) * 2.25;
+        const val = Math.max(-1.6, Math.min(1.6, vEff(r)));
+        const px = gx0 + (i / samples) * (gx1 - gx0);
+        const py = gMidY - val * ((gy1 - gy0) * 0.28);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Current r marker on V_eff
+      const clampedR = Math.max(0.25, Math.min(2.5, orbitState.r));
+      const rxNorm = (clampedR - 0.25) / 2.25;
+      const mv = Math.max(-1.6, Math.min(1.6, vEff(clampedR)));
+      ctx.fillStyle = THEME.sky;
+      ctx.beginPath();
+      ctx.arc(gx0 + rxNorm * (gx1 - gx0), gMidY - mv * ((gy1 - gy0) * 0.28), 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = THEME.textMuted;
+      ctx.fillText(`V_eff(r) POTENTIAL`, gx0, 22);
+      ctx.fillText(`r`, gx1 - 10, gMidY - 6);
+    }
+
+    function updateWaveSeparation(val) {
+      APP_STATE.waveSep = parseFloat(val);
+      const el = document.getElementById('val-wave-separation');
+      if (el) el.textContent = APP_STATE.waveSep.toFixed(2) + ' s';
+      emitWavePulse();
+      scheduleSaveState();
+    }
+
+    function emitWavePulse() {
+      waveClock = 0;
+      wavePulses = [0, -APP_STATE.waveSep * 0.45];
+    }
+
+    function stepAndRenderWave(dt) {
+      if (APP_STATE.activeSection !== 'cosmology') return;
+      const canvas = document.getElementById('canvas-wave');
+      const info = sizeCanvasToDisplay(canvas);
+      if (!info) return;
+      const { ctx, w, h } = info;
+
+      waveClock += dt * 0.65;
+      if (waveClock > 2.8) waveClock = 0;
+
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const d = APP_STATE.physDim;
+      const splitX = w * 0.46;
+      const wcx = splitX * 0.5, wcy = h * 0.52;
+      const maxR = Math.min(splitX, h) * 0.42;
+
+      ctx.strokeStyle = THEME.outlineVar;
+      ctx.beginPath();
+      ctx.moveTo(splitX, 14);
+      ctx.lineTo(splitX, h - 14);
+      ctx.stroke();
+
+      // Compute radial Green's-like waveform at distance r
+      function waveAmplitudeAt(rNorm, t) {
+        if (t <= 0 || rNorm > t) return 0;
+        const delta = t - rNorm;
+        const sharp = Math.exp(-(delta * delta) / 0.0018);
+        if (d === 3) {
+          return sharp / Math.max(0.18, rNorm);
+        }
+        if (d === 2 || d === 4) {
+          // Nonzero interior tail inside light cone r <= ct
+          const tail = (0.58 / Math.sqrt(Math.max(0.015, t * t - rNorm * rNorm))) * Math.exp(-delta * 1.1);
+          return Math.min(1.6, sharp * 0.8 + tail * 0.45);
+        }
+        // d === 5: sharp front + derivative distortion bipolar oscillation
+        const deriv = -((delta - 0.04) / 0.025) * Math.exp(-((delta - 0.04) * (delta - 0.04)) / 0.0022);
+        return (sharp * 0.65 + deriv * 0.55) / Math.max(0.22, rNorm);
+      }
+
+      // Left: Concentric wavefront view
+      const rings = 48;
+      for (let i = rings; i >= 1; i--) {
+        const rNorm = i / rings;
+        let amp = 0;
+        for (const offset of wavePulses) {
+          amp += Math.abs(waveAmplitudeAt(rNorm * 1.15, waveClock + offset));
+        }
+        if (amp > 0.03) {
+          const alpha = Math.min(0.65, amp * 0.45);
+          ctx.strokeStyle = (d === 3)
+            ? lerpRgba(RGB_SKY, RGB_SKY, 0, alpha)
+            : (d === 5 ? lerpRgba(RGB_BRASS, RGB_BRASS, 0, alpha) : lerpRgba(RGB_CORAL, RGB_CORAL, 0, alpha));
+          ctx.lineWidth = maxR / rings + 1.2;
+          ctx.beginPath();
+          ctx.arc(wcx, wcy, rNorm * maxR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = THEME.brass;
+      ctx.beginPath();
+      ctx.arc(wcx, wcy, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Right: Receiver signal trace u(r_obs, t) vs r
+      const gx0 = splitX + 24, gx1 = w - 16;
+      const baseY = h * 0.72;
+      ctx.strokeStyle = THEME.outlineVar;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(gx0, baseY);
+      ctx.lineTo(gx1, baseY);
+      ctx.stroke();
+
+      const pts = 110;
+      ctx.strokeStyle = (d === 3) ? THEME.sky : (d === 5 ? THEME.brass : THEME.coral);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= pts; i++) {
+        const rNorm = 0.05 + (i / pts) * 1.1;
+        let u = 0;
+        for (const offset of wavePulses) {
+          u += waveAmplitudeAt(rNorm, waveClock + offset);
+        }
+        u = Math.max(-0.5, Math.min(1.5, u));
+        const px = gx0 + (i / pts) * (gx1 - gx0);
+        const py = baseY - u * (h * 0.34);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = THEME.textMuted;
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      ctx.fillText(`LIGHT CONE (d=${d})`, 12, 22);
+      ctx.fillText(`WAVEFORM u(r, t)`, gx0, 22);
+      ctx.fillStyle = (d === 3) ? THEME.mint : THEME.coral;
+      const statusTxt = d === 3 ? `CLEAN PULSE SEPARATION` : (d === 5 ? `SIGNAL DISTORTED (f', f'')` : `INTERIOR WAKE REVERBERATION`);
+      ctx.fillText(statusTxt, gx0, h - 14);
+    }
+
+    // =========================================================================
+    // 6. SECTION 3: 4D SIMULATION & ROTATIONAL ENGINE KINEMATICS
+    // =========================================================================
+    function setKinBody(body) {
+      APP_STATE.kinBody = body;
+      ['tesseract', 'hypersphere', '24cell'].forEach(k => {
+        const b = document.getElementById('kin-body-' + k);
+        if (b) b.classList.toggle('is-active', k === body);
+      });
+      scheduleSaveState();
+    }
+
+    function updateKinControl(key, rawVal) {
+      const val = parseFloat(rawVal);
+      if (key === 'wSlice') {
+        APP_STATE.kinWSlice = val;
+        const el = document.getElementById('val-kin-wslice');
+        if (el) el.textContent = val.toFixed(2);
+      } else {
+        APP_STATE.kinAngles[key] = val;
+        const el = document.getElementById('val-kin-' + key);
+        if (el) el.textContent = Math.round(val) + '°';
+      }
+      updateKinMatrixUI();
+      scheduleSaveState();
+    }
+
+    function resetKinematicsAngles() {
+      APP_STATE.kinAngles = { xw: 0, yw: 0, zw: 0 };
+      APP_STATE.kinWSlice = 0;
+      syncKinSlidersUI();
+      updateKinMatrixUI();
+      scheduleSaveState();
+    }
+
+    function syncKinSlidersUI() {
+      const sW = document.getElementById('slider-kin-wslice');
+      const vW = document.getElementById('val-kin-wslice');
+      if (sW) sW.value = APP_STATE.kinWSlice;
+      if (vW) vW.textContent = APP_STATE.kinWSlice.toFixed(2);
+      for (const axis of ['xw', 'yw', 'zw']) {
+        const s = document.getElementById('slider-kin-' + axis);
+        const v = document.getElementById('val-kin-' + axis);
+        if (s) s.value = APP_STATE.kinAngles[axis];
+        if (v) v.textContent = Math.round(APP_STATE.kinAngles[axis]) + '°';
+      }
+    }
+
+    function toggleKinAutoSpin() {
+      APP_STATE.kinAutoSpin = !APP_STATE.kinAutoSpin;
+      const b = document.getElementById('btn-kin-autospin');
+      if (b) b.classList.toggle('is-active', APP_STATE.kinAutoSpin);
+    }
+
+    function toggleKinAutoSlice() {
+      APP_STATE.kinAutoSlice = !APP_STATE.kinAutoSlice;
+      const b = document.getElementById('btn-kin-autoslice');
+      if (b) b.classList.toggle('is-active', APP_STATE.kinAutoSlice);
+    }
+
+    function getKinMatrix4() {
+      const deg = Math.PI / 180;
+      const rXW = planeRotation4(0, 3, APP_STATE.kinAngles.xw * deg);
+      const rYW = planeRotation4(1, 3, APP_STATE.kinAngles.yw * deg);
+      const rZW = planeRotation4(2, 3, APP_STATE.kinAngles.zw * deg);
+      return mulMat4(rZW, mulMat4(rYW, rXW));
+    }
+
+    function updateKinMatrixUI() {
+      const M = getKinMatrix4();
+      const grid = document.getElementById('kin-matrix-grid');
+      if (!grid) return;
+      let html = '';
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const isW = (r === 3 || c === 3);
+          const val = Math.abs(M[r][c]) < 0.0005 ? 0 : M[r][c];
+          html += `<div class="matrix-cell${isW ? ' w-axis' : ''}">${val.toFixed(3)}</div>`;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    // Order planar 3D intersection polygon points around centroid
+    function orderPolygon3D(pts) {
+      if (pts.length < 3) return pts;
+      const c = [0, 0, 0];
+      for (const p of pts) { c[0] += p[0]; c[1] += p[1]; c[2] += p[2]; }
+      c[0] /= pts.length; c[1] /= pts.length; c[2] /= pts.length;
+
+      // Build basis vectors u, v in polygon plane
+      const a = [pts[0][0] - c[0], pts[0][1] - c[1], pts[0][2] - c[2]];
+      const lenA = Math.hypot(a[0], a[1], a[2]) || 1;
+      const u = [a[0]/lenA, a[1]/lenA, a[2]/lenA];
+
+      let b = null;
+      for (let i = 1; i < pts.length; i++) {
+        const cand = [pts[i][0] - c[0], pts[i][1] - c[1], pts[i][2] - c[2]];
+        const nx = u[1]*cand[2] - u[2]*cand[1];
+        const ny = u[2]*cand[0] - u[0]*cand[2];
+        const nz = u[0]*cand[1] - u[1]*cand[0];
+        const nLen = Math.hypot(nx, ny, nz);
+        if (nLen > 1e-4) {
+          const n = [nx/nLen, ny/nLen, nz/nLen];
+          b = [
+            n[1]*u[2] - n[2]*u[1],
+            n[2]*u[0] - n[0]*u[2],
+            n[0]*u[1] - n[1]*u[0]
+          ];
+          break;
+        }
+      }
+      if (!b) return pts;
+      return pts.slice().sort((p1, p2) => {
+        const d1 = [p1[0]-c[0], p1[1]-c[1], p1[2]-c[2]];
+        const d2 = [p2[0]-c[0], p2[1]-c[1], p2[2]-c[2]];
+        const ang1 = Math.atan2(d1[0]*b[0]+d1[1]*b[1]+d1[2]*b[2], d1[0]*u[0]+d1[1]*u[1]+d1[2]*u[2]);
+        const ang2 = Math.atan2(d2[0]*b[0]+d2[1]*b[1]+d2[2]*b[2], d2[0]*u[0]+d2[1]*u[1]+d2[2]*u[2]);
+        return ang1 - ang2;
+      });
+    }
+
+    function project3Dto2D(p3, cx, cy, scale) {
+      // Isometric-like 3D viewing tilt so cubic cross-sections read clearly
+      const yaw = 0.55, pitch = 0.35;
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const x1 = p3[0]*cyw - p3[2]*syw;
+      const z1 = p3[0]*syw + p3[2]*cyw;
+      const y2 = p3[1]*cp - z1*sp;
+      const z2 = p3[1]*sp + z1*cp;
+      const cam = 3.6;
+      const factor = cam / (cam - z2 * 0.45);
+      return { sx: cx + x1 * factor * scale, sy: cy - y2 * factor * scale, z: z2 };
+    }
+
+    let kinSliceTime = 0;
+    function stepAndRenderKinematics(dt) {
+      if (APP_STATE.activeSection !== 'kinematics') return;
+      if (APP_STATE.kinAutoSpin) {
+        APP_STATE.kinAngles.xw = ((APP_STATE.kinAngles.xw + dt * 28 + 180) % 360) - 180;
+        APP_STATE.kinAngles.yw = ((APP_STATE.kinAngles.yw + dt * 16 + 180) % 360) - 180;
+        syncKinSlidersUI();
+        updateKinMatrixUI();
+      }
+      if (APP_STATE.kinAutoSlice) {
+        kinSliceTime += dt * 1.25;
+        APP_STATE.kinWSlice = Math.sin(kinSliceTime) * 1.05;
+        syncKinSlidersUI();
+      }
+
+      const cProj = document.getElementById('canvas-kin-proj');
+      const cSlice = document.getElementById('canvas-kin-slice');
+      const iP = sizeCanvasToDisplay(cProj);
+      const iS = sizeCanvasToDisplay(cSlice);
+      if (!iP || !iS) return;
+
+      const M = getKinMatrix4();
+      const body = APP_STATE.kinBody;
+
+      // --- Render Method A: Perspective Projection ---
+      {
+        const { ctx, w, h } = iP;
+        ctx.fillStyle = THEME.bg;
+        ctx.fillRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2;
+        const scale = Math.min(w, h) * 0.34;
+        const dw = 2.2;
+
+        if (body === 'hypersphere') {
+          // Render 3D meridian wireframe rings of S^3
+          const rings = 10;
+          for (let i = 0; i < rings; i++) {
+            const phi4 = -Math.PI * 0.42 + (i / (rings - 1)) * Math.PI * 0.84;
+            const r3 = Math.cos(phi4);
+            const w4 = Math.sin(phi4);
+            const pts = [];
+            for (let k = 0; k <= 36; k++) {
+              const a = (k / 36) * Math.PI * 2;
+              const v4 = transformMat4(M, [r3 * Math.cos(a), r3 * Math.sin(a), 0, w4]);
+              const wf = 1 / Math.max(0.3, 1 - v4[3] / dw);
+              pts.push(project3Dto2D([v4[0]*wf, v4[1]*wf, v4[2]*wf], cx, cy, scale));
+            }
+            ctx.strokeStyle = lerpRgba(RGB_SKY, RGB_BRASS, (w4 + 1) / 2, 0.72);
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy));
+            ctx.stroke();
+          }
+          // Orthogonal latitude rings
+          for (let j = 0; j < 6; j++) {
+            const ang = (j / 6) * Math.PI;
+            const pts = [];
+            for (let k = 0; k <= 36; k++) {
+              const a = (k / 36) * Math.PI * 2;
+              const v4 = transformMat4(M, [Math.cos(a)*Math.cos(ang), Math.sin(a), Math.cos(a)*Math.sin(ang), 0]);
+              const wf = 1 / Math.max(0.3, 1 - v4[3] / dw);
+              pts.push(project3Dto2D([v4[0]*wf, v4[1]*wf, v4[2]*wf], cx, cy, scale));
+            }
+            ctx.strokeStyle = lerpRgba(RGB_MINT, RGB_BRASS, 0.5, 0.45);
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy));
+            ctx.stroke();
+          }
+        } else {
+          const poly = body === '24cell' ? POLYTOPES['24cell'] : POLYTOPES['8cell'];
+          const rotated = poly.vertices.map(v => transformMat4(M, v));
+          const proj = rotated.map(r4 => {
+            const wf = 1 / Math.max(0.3, 1 - r4[3] / dw);
+            const p = project3Dto2D([r4[0]*wf, r4[1]*wf, r4[2]*wf], cx, cy, scale);
+            return { ...p, w4: r4[3] };
+          });
+          ctx.lineWidth = 1.5;
+          for (const [u, v] of poly.edges) {
+            const pa = proj[u], pb = proj[v];
+            const wAvg = (pa.w4 + pb.w4) * 0.5;
+            ctx.strokeStyle = lerpRgba(RGB_SKY, RGB_BRASS, (wAvg + 0.85) / 1.7, 0.78);
+            ctx.beginPath();
+            ctx.moveTo(pa.sx, pa.sy);
+            ctx.lineTo(pb.sx, pb.sy);
+            ctx.stroke();
+          }
+          for (const p of proj) {
+            ctx.fillStyle = lerpRgba(RGB_SKY, RGB_BRASS, (p.w4 + 0.85) / 1.7, 0.95);
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.fillStyle = THEME.textMuted;
+        ctx.font = '500 11px "JetBrains Mono", monospace';
+        ctx.fillText(`3D SHADOW PROJECTION (d_w = 2.2)`, 12, 22);
+      }
+
+      // --- Render Method B: Exact 3D Hyperplane Cross-Section (w = w_slice) ---
+      {
+        const { ctx, w, h } = iS;
+        ctx.fillStyle = THEME.bg;
+        ctx.fillRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2;
+        const scale = Math.min(w, h) * 0.36;
+        const ws = APP_STATE.kinWSlice;
+        const statsEl = document.getElementById('kin-slice-stats');
+
+        if (body === 'hypersphere') {
+          const R = 1.0;
+          if (Math.abs(ws) < R) {
+            const r3 = Math.sqrt(R * R - ws * ws);
+            // Draw wireframe 3D sphere of radius r3
+            for (let lat = -3; lat <= 3; lat++) {
+              const theta = (lat / 4) * (Math.PI / 2);
+              const rr = r3 * Math.cos(theta);
+              const yy = r3 * Math.sin(theta);
+              ctx.strokeStyle = lerpRgba(RGB_SKY, RGB_MINT, r3, 0.65);
+              ctx.lineWidth = 1.3;
+              ctx.beginPath();
+              for (let k = 0; k <= 36; k++) {
+                const a = (k / 36) * Math.PI * 2;
+                const p = project3Dto2D([rr * Math.cos(a), yy, rr * Math.sin(a)], cx, cy, scale);
+                if (k === 0) ctx.moveTo(p.sx, p.sy);
+                else ctx.lineTo(p.sx, p.sy);
+              }
+              ctx.stroke();
+            }
+            for (let lon = 0; lon < 6; lon++) {
+              const a = (lon / 6) * Math.PI;
+              ctx.beginPath();
+              for (let k = 0; k <= 36; k++) {
+                const b = (k / 36) * Math.PI * 2;
+                const p = project3Dto2D([r3*Math.cos(b)*Math.cos(a), r3*Math.sin(b), r3*Math.cos(b)*Math.sin(a)], cx, cy, scale);
+                if (k === 0) ctx.moveTo(p.sx, p.sy);
+                else ctx.lineTo(p.sx, p.sy);
+              }
+              ctx.stroke();
+            }
+            if (statsEl) statsEl.textContent = `3D SPHERE SLICE · RADIUS r = ${r3.toFixed(3)} R · VOL = ${((4/3)*Math.PI*r3*r3*r3).toFixed(2)} R³`;
+          } else {
+            ctx.fillStyle = THEME.textMuted;
+            ctx.font = '500 12px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`OUTSIDE S³ HYPERSPHERE (|w_slice| > R)`, cx, cy);
+            ctx.textAlign = 'left';
+            if (statsEl) statsEl.textContent = `EMPTY INTERSECTION · |w_slice| > 1.00 R`;
+          }
+        } else {
+          const poly = body === '24cell' ? POLYTOPES['24cell'] : POLYTOPES['8cell'];
+          const rotated = poly.vertices.map(v => transformMat4(M, v));
+          const sliceFaces = [];
+          let totalEdgePts = 0;
+
+          for (let ci = 0; ci < poly.cells.length; ci++) {
+            const cellEdges = poly.cells[ci];
+            const pts = [];
+            const seen = new Set();
+            for (const [ia, ib] of cellEdges) {
+              const va = rotated[ia], vb = rotated[ib];
+              const da = va[3] - ws, db = vb[3] - ws;
+              if ((da >= -1e-5 && db <= 1e-5) || (da <= 1e-5 && db >= -1e-5)) {
+                const denom = vb[3] - va[3];
+                if (Math.abs(denom) < 1e-6) continue;
+                const t = (ws - va[3]) / denom;
+                if (t >= -1e-4 && t <= 1.0001) {
+                  const pt = [
+                    va[0] + t * (vb[0] - va[0]),
+                    va[1] + t * (vb[1] - va[1]),
+                    va[2] + t * (vb[2] - va[2])
+                  ];
+                  const key = pt.map(x => x.toFixed(3)).join(',');
+                  if (!seen.has(key)) {
+                    seen.add(key);
+                    pts.push(pt);
+                  }
+                }
+              }
+            }
+            if (pts.length >= 3) {
+              totalEdgePts += pts.length;
+              const ordered = orderPolygon3D(pts);
+              const projPts = ordered.map(p => project3Dto2D(p, cx, cy, scale));
+              const avgZ = projPts.reduce((acc, p) => acc + p.z, 0) / projPts.length;
+              sliceFaces.push({ projPts, avgZ, sides: ordered.length });
+            }
+          }
+
+          sliceFaces.sort((a, b) => a.avgZ - b.avgZ);
+
+          if (sliceFaces.length === 0) {
+            ctx.fillStyle = THEME.textMuted;
+            ctx.font = '500 12px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`HYPERPLANE DOES NOT INTERSECT 4D SOLID`, cx, cy);
+            ctx.textAlign = 'left';
+            if (statsEl) statsEl.textContent = `0 SLICE FACES AT w = ${ws.toFixed(2)}`;
+          } else {
+            for (const f of sliceFaces) {
+              ctx.beginPath();
+              f.projPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy));
+              ctx.closePath();
+              ctx.fillStyle = lerpRgba(RGB_SKY, RGB_BRASS, (f.avgZ + 0.8) / 1.6, 0.22);
+              ctx.fill();
+              ctx.strokeStyle = lerpRgba(RGB_MINT, RGB_BRASS, (f.avgZ + 0.8) / 1.6, 0.92);
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+            }
+            if (statsEl) {
+              const sideSet = [...new Set(sliceFaces.map(f => f.sides))].sort((a, b) => a - b).join('/');
+              statsEl.textContent = `${sliceFaces.length} 3D SLICE FACES (${sideSet}-GONS) AT w = ${ws.toFixed(2)}`;
+            }
+          }
+        }
+        ctx.fillStyle = THEME.textMuted;
+        ctx.font = '500 11px "JetBrains Mono", monospace';
+        ctx.fillText(`3D CROSS-SECTION AT w = ${ws.toFixed(2)}`, 12, 22);
+      }
+    }
+
+    // =========================================================================
+    // 7. SECTION 4: QUANTUM 4D SUPERFLUID VORTICES
+    // =========================================================================
+    function setVortexRegime(regime) {
+      APP_STATE.vortexRegime = regime;
+      ['simple', 'equal', 'unequal'].forEach(r => {
+        const b = document.getElementById('vortex-btn-' + r);
+        if (b) b.classList.toggle('is-active', r === regime);
+      });
+      if (regime === 'simple') APP_STATE.vortexRatio = 0.0;
+      if (regime === 'equal') APP_STATE.vortexRatio = 1.0;
+      if (regime === 'unequal' && (APP_STATE.vortexRatio === 0 || APP_STATE.vortexRatio === 1)) {
+        APP_STATE.vortexRatio = 1.65;
+      }
+      syncVortexControlsUI();
+      updateVortexText();
+      scheduleSaveState();
+    }
+
+    function updateVortexControl(key, rawVal) {
+      const val = parseFloat(rawVal);
+      if (key === 'w') APP_STATE.vortexW = val;
+      if (key === 'ratio') {
+        APP_STATE.vortexRatio = val;
+        if (val < 0.05) APP_STATE.vortexRegime = 'simple';
+        else if (Math.abs(val - 1.0) < 0.06) APP_STATE.vortexRegime = 'equal';
+        else APP_STATE.vortexRegime = 'unequal';
+        ['simple', 'equal', 'unequal'].forEach(r => {
+          const b = document.getElementById('vortex-btn-' + r);
+          if (b) b.classList.toggle('is-active', r === APP_STATE.vortexRegime);
+        });
+      }
+      if (key === 'k') APP_STATE.vortexK = parseInt(rawVal, 10);
+      syncVortexControlsUI();
+      updateVortexText();
+      scheduleSaveState();
+    }
+
+    function syncVortexControlsUI() {
+      const sw = document.getElementById('slider-vortex-w');
+      const vw = document.getElementById('val-vortex-w');
+      if (sw) sw.value = APP_STATE.vortexW;
+      if (vw) vw.textContent = APP_STATE.vortexW.toFixed(2) + ' ξ';
+
+      const sr = document.getElementById('slider-vortex-ratio');
+      const vr = document.getElementById('val-vortex-ratio');
+      if (sr) sr.value = APP_STATE.vortexRatio;
+      if (vr) vr.textContent = APP_STATE.vortexRatio.toFixed(2);
+
+      const sk = document.getElementById('slider-vortex-k');
+      const vk = document.getElementById('val-vortex-k');
+      const wb = document.getElementById('vortex-winding-badge');
+      if (sk) sk.value = APP_STATE.vortexK;
+      if (vk) vk.textContent = `k = ${APP_STATE.vortexK}`;
+      if (wb) wb.textContent = APP_STATE.vortexRegime === 'simple'
+        ? `Winding k₁ = ${APP_STATE.vortexK} (ℤ)`
+        : `Winding (k₁, k₂) = (${APP_STATE.vortexK}, ${APP_STATE.vortexK})`;
+    }
+
+    function updateVortexText() {
+      const lbl = document.getElementById('vortex-3d-label');
+      const desc = document.getElementById('vortex-3d-desc');
+      const ws = APP_STATE.vortexW.toFixed(2);
+      if (APP_STATE.vortexRegime === 'simple') {
+        if (lbl) lbl.textContent = `w_slice = ${ws} · SINGLE FLAT VORTEX PLANE (ℤ)`;
+        if (desc) desc.textContent = `Under simple rotation (Ω₂ = 0), only one 2D vortex plane (x = y = 0) forms—the 4D extension of a 3D vortex line. In 3D cross-sections across w, it persists as a steady vertical line core.`;
+      } else if (APP_STATE.vortexRegime === 'equal') {
+        if (lbl) lbl.textContent = `w_slice = ${ws} · ORTHOGONAL INTERSECTING PLANES (ℤ × ℤ)`;
+        if (desc) desc.textContent = `Equal double rotation (Ω₁ = Ω₂) stabilizes two completely orthogonal vortex planes intersecting at (0,0,0,0). The x–y plane appears as a disc only at w = 0, while the z–w plane appears as a persistent line across all w.`;
+      } else {
+        if (lbl) lbl.textContent = `w_slice = ${ws} · SKEWED & CURVED VORTEX SURFACE (Ω₂/Ω₁ = ${APP_STATE.vortexRatio.toFixed(2)})`;
+        if (desc) desc.textContent = `Unequal double rotation tilts the vortex planes toward the faster rotation plane and curves the cores smoothly near the origin to avoid intersecting—causing vortices to lose individual identity.`;
+      }
+    }
+
+    let vortexSpin = 0;
+    function renderVortexCanvases(dt) {
+      if (APP_STATE.activeSection !== 'vortices') return;
+      vortexSpin += dt * 0.35;
+
+      // 1. 3D Cross-Section of Vortex Core Surfaces
+      const c3d = document.getElementById('canvas-vortex-3d');
+      const i3d = sizeCanvasToDisplay(c3d);
+      if (i3d) {
+        const { ctx, w, h } = i3d;
+        ctx.fillStyle = THEME.bg;
+        ctx.fillRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2;
+        const scale = Math.min(w, h) * 0.36;
+        const ws = APP_STATE.vortexW;
+        const ratio = APP_STATE.vortexRatio;
+        const regime = APP_STATE.vortexRegime;
+
+        // Draw 3D bounding wireframe box [-1,1]^3 rotating gently in 3D
+        function rot3(p) {
+          const cy1 = Math.cos(vortexSpin), sy1 = Math.sin(vortexSpin);
+          const cp = Math.cos(0.42), sp = Math.sin(0.42);
+          const x1 = p[0]*cy1 - p[2]*sy1;
+          const z1 = p[0]*sy1 + p[2]*cy1;
+          const y2 = p[1]*cp - z1*sp;
+          const z2 = p[1]*sp + z1*cp;
+          const cam = 3.8;
+          const f = cam / (cam - z2 * 0.38);
+          return { sx: cx + x1 * f * scale, sy: cy - y2 * f * scale, z: z2 };
+        }
+
+        const boxPts = [
+          [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+          [-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]
+        ].map(rot3);
+        const boxEdges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+        ctx.strokeStyle = THEME.outlineVar;
+        ctx.lineWidth = 1;
+        for (const [a, b] of boxEdges) {
+          ctx.beginPath();
+          ctx.moveTo(boxPts[a].sx, boxPts[a].sy);
+          ctx.lineTo(boxPts[b].sx, boxPts[b].sy);
+          ctx.stroke();
+        }
+
+        const wTint = lerpRgba(RGB_SKY, RGB_BRASS, (ws + 1.2) / 2.4, 0.95);
+
+        if (regime === 'simple') {
+          // Single persistent vortex line along z-axis (x=0, y=0)
+          const p0 = rot3([0, 0, -1]);
+          const p1 = rot3([0, 0, 1]);
+          ctx.strokeStyle = wTint;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(p0.sx, p0.sy);
+          ctx.lineTo(p1.sx, p1.sy);
+          ctx.stroke();
+        } else if (regime === 'equal') {
+          // Persistent z-line (x=0, y=0)
+          const p0 = rot3([0, 0, -1]);
+          const p1 = rot3([0, 0, 1]);
+          ctx.strokeStyle = wTint;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(p0.sx, p0.sy);
+          ctx.lineTo(p1.sx, p1.sy);
+          ctx.stroke();
+
+          // Orthogonal xy disc appears sharply when |w_slice| <= 0.16
+          const discStrength = Math.exp(-(ws * ws) / 0.012);
+          if (discStrength > 0.05) {
+            ctx.beginPath();
+            for (let k = 0; k <= 40; k++) {
+              const a = (k / 40) * Math.PI * 2;
+              const p = rot3([0.88 * Math.cos(a), 0.88 * Math.sin(a), 0]);
+              if (k === 0) ctx.moveTo(p.sx, p.sy);
+              else ctx.lineTo(p.sx, p.sy);
+            }
+            ctx.closePath();
+            ctx.fillStyle = lerpRgba(RGB_CORAL, RGB_BRASS, 0.35, 0.25 * discStrength);
+            ctx.fill();
+            ctx.strokeStyle = lerpRgba(RGB_CORAL, RGB_BRASS, 0.35, 0.95 * discStrength);
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            // Intersection point at origin
+            const po = rot3([0, 0, 0]);
+            ctx.fillStyle = THEME.text;
+            ctx.beginPath();
+            ctx.arc(po.sx, po.sy, 4.5 * discStrength, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Unequal double rotation: curved hyperbolic avoided-crossing branches in (x,z) / (y,z) as w varies
+          const skew = (ratio - 1.0) * 0.65;
+          const gap = Math.max(0.16, Math.abs(skew) * 0.48 + Math.abs(ws) * 0.35);
+          ctx.strokeStyle = lerpRgba(RGB_MINT, RGB_BRASS, (ws + 1.2) / 2.4, 0.92);
+          ctx.lineWidth = 3;
+          for (const branch of [-1, 1]) {
+            ctx.beginPath();
+            for (let s = 0; s <= 40; s++) {
+              const u = -0.95 + (s / 40) * 1.9;
+              // Hyperbolic curve avoiding origin: r_perp = branch * sqrt(gap^2 + (u*0.6)^2) + skew*ws
+              const xVal = branch * Math.sqrt(gap * gap * 0.5 + 0.35 * u * u) * 0.68 + skew * ws * 0.25;
+              const yVal = branch * 0.15 * Math.sin(u * 1.5);
+              const zVal = u;
+              const p = rot3([Math.max(-1, Math.min(1, xVal)), yVal, zVal]);
+              if (s === 0) ctx.moveTo(p.sx, p.sy);
+              else ctx.lineTo(p.sx, p.sy);
+            }
+            ctx.stroke();
+          }
+        }
+
+        ctx.fillStyle = THEME.textMuted;
+        ctx.font = '500 11px "JetBrains Mono", monospace';
+        ctx.fillText(`3D BOX SLICE (w = ${ws.toFixed(2)} ξ)`, 12, 22);
+      }
+
+      // 2. 2D Density Profile |ψ(r1, r2)|^2 Heatmap
+      const cDen = document.getElementById('canvas-vortex-density');
+      const iDen = sizeCanvasToDisplay(cDen);
+      if (iDen) {
+        const { ctx, w, h } = iDen;
+        ctx.fillStyle = THEME.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 44, padR = 20, padT = 26, padB = 34;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const nx = 44, ny = 36;
+        const cellW = plotW / nx;
+        const cellH = plotH / ny;
+        const k = APP_STATE.vortexK;
+        const regime = APP_STATE.vortexRegime;
+        const ratio = APP_STATE.vortexRatio;
+
+        function fProfile(r) {
+          const rk = Math.pow(r, k);
+          return rk / Math.pow(r * r + 2 * k * k * 0.35, k * 0.5);
+        }
+
+        for (let ix = 0; ix < nx; ix++) {
+          for (let iy = 0; iy < ny; iy++) {
+            const r1 = ((ix + 0.5) / nx) * 5.0;
+            const r2 = ((iy + 0.5) / ny) * 5.0;
+            let rho = 1;
+            if (regime === 'simple') {
+              const f1 = fProfile(r1);
+              rho = f1 * f1;
+            } else if (regime === 'equal') {
+              const f1 = fProfile(r1), f2 = fProfile(r2);
+              // Include gentle GPE intersection deviation near (0,0)
+              const corr = 1 - 0.14 * Math.exp(-(r1 * r1 + r2 * r2) * 0.45);
+              rho = f1 * f1 * f2 * f2 * corr;
+            } else {
+              // Skewed / curved minimum trajectory avoiding (0,0)
+              const skewTilt = Math.max(0.15, Math.min(1.4, Math.abs(ratio - 1.0) * 0.6));
+              const dCurve = Math.abs(r1 * r2 - skewTilt * 1.4);
+              const f1 = fProfile(Math.min(r1, r2) + 0.35 * dCurve);
+              rho = Math.min(1, f1 * f1 * (1 + 0.15 * Math.exp(-r1*r1 - r2*r2)));
+            }
+            const px = padL + ix * cellW;
+            const py = padT + plotH - (iy + 1) * cellH;
+            ctx.fillStyle = lerpRgba(RGB_SKY, RGB_BRASS, rho, 0.15 + 0.82 * rho);
+            ctx.fillRect(px, py, cellW + 0.6, cellH + 0.6);
+          }
+        }
+
+        // Axes & labels
+        ctx.strokeStyle = THEME.outline;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        ctx.fillStyle = THEME.textMuted;
+        ctx.font = '500 11px "JetBrains Mono", monospace';
+        ctx.fillText(`r₁ (x–y plane radius) →`, padL + plotW * 0.3, h - 10);
+        ctx.fillText(`r₂`, 14, padT + plotH * 0.5);
+        ctx.fillStyle = THEME.brass;
+        ctx.fillText(`BULK |ψ|² → 1`, padL + 6, padT + 16);
+        ctx.fillStyle = THEME.sky;
+        ctx.fillText(`CORE |ψ|² → 0`, padL + plotW - 106, padT + 16);
+      }
+    }
+
+    // =========================================================================
+    // 8. SECTION 5: SYSTEMIC SYNTHESIS TABLE (R3 vs R4)
+    // =========================================================================
+    const SYNTHESIS_DATA = [
+      { param: `Independent Axes`, cat: `math`, r3: `3 orthogonal axes (x, y, z)`, r4: `4 orthogonal axes (x, y, z, w)` },
+      { param: `Symmetry Group`, cat: `math`, r3: `SO(3) (3 generators, 3 axes)`, r4: `SO(4) (6 generators, 6 planes); Spin(4) ≅ SU(2)×SU(2)` },
+      { param: `Rotational Mechanics`, cat: `math`, r3: `Rotations occur around a 1D axis`, r4: `Rotations occur in 2D planes (Simple, Double, Isoclinic)` },
+      { param: `Regular Convex Polytopes`, cat: `math`, r3: `5 Platonic Solids`, r4: `6 Regular 4-Polytopes (5-, 8-, 16-, 24-, 120-, 600-cell)` },
+      { param: `Hypercube Boundary Elements`, cat: `math`, r3: `8 Vertices, 12 Edges, 6 Square Faces, 1 Volume`, r4: `16 Vertices, 32 Edges, 24 Square Faces, 8 Cubic Cells` },
+      { param: `Topological Knots & Chirality`, cat: `math`, r3: `Knots in 1D strings are stable; chiral solids distinct`, r4: `All 1D knots can be untied; chiral inversion via 4D rotation` },
+      { param: `Central Force Law`, cat: `physics`, r3: `Inverse-Square Law (F ∝ 1/r²)`, r4: `Inverse-Cube Law (F ∝ 1/r³)` },
+      { param: `Orbital & Atomic Stability`, cat: `physics`, r3: `Stable planetary orbits & bounded atomic ground states`, r4: `Unstable; orbits collapse or spiral away, E → −1/r² unbounded` },
+      { param: `Wave Propagation (Huygens)`, cat: `physics`, r3: `Sharp light-cone propagation (Strong Huygens holds)`, r4: `Dispersive interior signal wakes (Strong Huygens fails)` },
+      { param: `Superfluid Quantum Vortices`, cat: `physics`, r3: `1D vortex lines; collide and reconnect dynamically`, r4: `2D vortex planes; orthogonal intersections (ℤ × ℤ) & curved surfaces` },
+      { param: `Visual Perspective`, cat: `simulation`, r3: `Enclosed surfaces block internal views`, r4: `4D perspective reveals inside and outside simultaneously` },
+      { param: `Neurocognitive & Engine Mapping`, cat: `simulation`, r3: `Native developmental spatial mapping`, r4: `Plasticity learns 4D slicing; engines use 4×4 matrices & Cl₄,₀ rotors` },
+      { param: `Cosmological Status`, cat: `physics`, r3: `Macroscopically observable expanding space`, r4: `Compactified sub-millimeter manifold (R* < 38.6 μm)` }
+    ];
+
+    function filterSynthesis(cat) {
+      APP_STATE.synFilter = cat;
+      ['all', 'math', 'physics', 'simulation'].forEach(k => {
+        const b = document.getElementById('syn-filter-' + k);
+        if (b) b.classList.toggle('is-active', k === cat);
+      });
+      renderSynthesisTable();
+      scheduleSaveState();    }
+
+    function searchSynthesis(q) {
+      APP_STATE.synSearch = q || '';
+      renderSynthesisTable();
+    }
+
+    function renderSynthesisTable() {
+      const tbody = document.getElementById('synthesis-table-body');
+      if (!tbody) return;
+      const q = APP_STATE.synSearch.trim().toLowerCase();
+      const cat = APP_STATE.synFilter;
+      const filtered = SYNTHESIS_DATA.filter(row => {
+        if (cat !== 'all' && row.cat !== cat) return false;
+        if (!q) return true;
+        return (row.param + ' ' + row.r3 + ' ' + row.r4).toLowerCase().includes(q);
+      });
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--on-surface-variant);">No matching parameters for "${q}". Clear search or select All Disciplines.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(row => `
+        <tr>
+          <td><strong>${row.param}</strong></td>
+          <td><span class="badge">${row.cat.toUpperCase()}</span></td>
+          <td>${row.r3}</td>
+          <td>${row.r4}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. SECTION SWITCHING, EXPORT & RESET
+    // =========================================================================
+    function switchSection(sectionId) {
+      APP_STATE.activeSection = sectionId;
+      const sections = ['polytopes', 'cosmology', 'kinematics', 'vortices', 'synthesis'];
+      for (const s of sections) {
+        const secEl = document.getElementById('section-' + s);
+        const navBtn = document.getElementById('nav-btn-' + s);
+        if (secEl) secEl.classList.toggle('is-active', s === sectionId);
+        if (navBtn) navBtn.classList.toggle('is-active', s === sectionId);
+      }
+      scheduleSaveState();
+    }
+
+    function exportObservatoryReport() {
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        observatoryState: APP_STATE,
+        activeRotationMatrixSO4: getKinMatrix4()
+      }, null, 2);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: payload,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'fourth_dimension_observatory_state.json'
+        });
+      } else {
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'fourth_dimension_observatory_state.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      setStatusBanner(`Exported current 4D observatory parameters & SO(4) matrix.`);
+    }
+
+    function resetObservatory(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Confirm Reset?';
+        btn.classList.add('btn-warn');
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'Reset State';
+            btn.classList.remove('btn-warn');
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Reset State';
+      btn.classList.remove('btn-warn');
+
+      selectPolytope('8cell');
+      setPolyProjection('perspective');
+      setPolyRotationPreset('simple');
+      APP_STATE.polyDw = 2.4;
+      syncPolySlidersUI();
+      setPhysicsDimension(3);
+      APP_STATE.orbitAngMom = 1.0;
+      APP_STATE.waveSep = 1.2;
+      setKinBody('tesseract');
+      APP_STATE.kinWSlice = 0;
+      APP_STATE.kinAngles = { xw: 35, yw: 25, zw: 0 };
+      syncKinSlidersUI();
+      updateKinMatrixUI();
+      setVortexRegime('equal');
+      APP_STATE.vortexW = 0;
+      APP_STATE.vortexK = 1;
+      syncVortexControlsUI();
+      updateVortexText();
+      filterSynthesis('all');
+      switchSection('polytopes');
+      persistAppState();
+      setStatusBanner(`Observatory state restored to default baseline.`);
+    }
+
+    // =========================================================================
+    // 10. ANIMATION LOOP & INITIALIZATION
+    // =========================================================================
+    let mainAnimId = null;
+    function mainLoop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastPolyTime) / 1000));
+      lastPolyTime = now;
+
+      renderPolytopeCanvas(dt);
+      stepAndRenderOrbit(dt);
+      stepAndRenderWave(dt);
+      stepAndRenderKinematics(dt);
+      renderVortexCanvases(dt);
+
+      mainAnimId = requestAnimationFrame(mainLoop);
+    }
+
+    async function initObservatory() {
+      // Restore saved state if available via notebookAppApi
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            Object.assign(APP_STATE, saved);
+          }
+        } catch (e) {
+          // Ignore restore errors
+        }
+      }
+
+      // Sync UI from APP_STATE
+      selectPolytope(APP_STATE.polytope || '8cell');
+      setPolyProjection(APP_STATE.polyProjection || 'perspective');
+      const wBtn = document.getElementById('btn-poly-wcolor');
+      if (wBtn) wBtn.classList.toggle('is-active', !!APP_STATE.polyWColor);
+      syncPolySlidersUI();
+
+      setPhysicsDimension(APP_STATE.physDim || 3);
+      const sOm = document.getElementById('slider-orbit-angmom');
+      const vOm = document.getElementById('val-orbit-angmom');
+      if (sOm) sOm.value = APP_STATE.orbitAngMom;
+      if (vOm) vOm.textContent = APP_STATE.orbitAngMom.toFixed(2) + ' L₀';
+
+      const sWs = document.getElementById('slider-wave-separation');
+      const vWs = document.getElementById('val-wave-separation');
+      if (sWs) sWs.value = APP_STATE.waveSep;
+      if (vWs) vWs.textContent = APP_STATE.waveSep.toFixed(2) + ' s';
+
+      setKinBody(APP_STATE.kinBody || 'tesseract');
+      syncKinSlidersUI();
+      updateKinMatrixUI();
+
+      setVortexRegime(APP_STATE.vortexRegime || 'equal');
+      syncVortexControlsUI();
+      updateVortexText();
+
+      filterSynthesis(APP_STATE.synFilter || 'all');
+      switchSection(APP_STATE.activeSection || 'polytopes');
+
+      if (mainAnimId) cancelAnimationFrame(mainAnimId);
+      lastPolyTime = performance.now();
+      mainAnimId = requestAnimationFrame(mainLoop);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initObservatory);
+  </script>
+</body>
+</html>
