@@ -743,16 +743,7 @@ init();
   });
 
   resize();
-  if("IntersectionObserver" in window){
-    const observer=new IntersectionObserver(function(entries){
-      visible=!!(entries[0]&&entries[0].isIntersecting);
-      if(visible)start();else stop();
-    },{threshold:0.02});
-    observer.observe(stage);
-  }else{
-    start();
-  }
-  if(reducedMotion && !hasDrawn)start();
+  start();
 })();
 </script>
 
