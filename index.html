@@ -28,6 +28,7 @@
 @media(max-width:920px){.hero{grid-template-columns:1fr;gap:35px;padding-top:66px}.hero-visual{min-height:380px}.featured{grid-template-columns:1fr}.featured-art{min-height:230px;grid-row:1}.featured-copy{padding:28px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,1fr)}.metric:nth-child(2){border-right:0}.metric:nth-child(-n+2){border-bottom:1px solid var(--line)}.section{padding:66px 0}}
 @media(max-width:680px){.wrap{width:min(100% - 32px,1200px)}.site-header{height:68px}.navlinks{display:none;position:absolute;top:68px;left:0;right:0;padding:17px 22px 20px;background:#0b1422;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:17px}.navlinks.open{display:flex}.menu-toggle{display:flex;width:38px;height:38px}.nav-actions .button{display:inline-flex;min-height:38px;padding:8px 9px;font-size:9px}.brand{font-size:16px}.hero{padding:54px 0 48px;min-height:0}.hero h1{font-size:clamp(49px,13vw,68px);letter-spacing:-4px}.hero-copy>p{font-size:13px}.hero-visual{min-height:310px}.core{width:176px}.core-letter{font-size:58px}.float-label{font-size:7px;padding:8px}.float-a{left:0}.float-b{right:0}.metrics{grid-template-columns:repeat(2,1fr)}.metric{padding:16px 10px;gap:10px}.metric strong{font-size:21px}.metric span{font-size:8px}.section{padding:54px 0}.section-top{align-items:flex-start;flex-direction:column;gap:11px}.section-top h2{font-size:31px}.cards{grid-template-columns:1fr}.content-card{min-height:320px}.card-cover{height:175px}.featured-copy{padding:24px}.featured-art{min-height:200px}.about-panel{padding:26px}.about-panel:after{right:-4%;font-size:140px}.adminbar .wrap{align-items:flex-start;flex-direction:column}.adminrow{align-items:flex-start;flex-direction:column}.adminrow>div:last-child{display:flex;flex-wrap:wrap;gap:5px}.adminrow button{margin:0}.footer-row{align-items:flex-start;flex-direction:column}.footer-links{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(min-width:681px){.site-header{display:none}}
 /* Sidebar navigation + cursor response */
 .site-header .brand{display:none}
 .site-header .nav{justify-content:flex-end}
@@ -94,7 +95,8 @@ body{padding-left:76px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body>\n<aside class="sidebar" id="sidebar" aria-label="KEIZE.FIND sidebar">
+<body>
+<aside class="sidebar" id="sidebar" aria-label="KEIZE.FIND sidebar">
   <a class="side-brand" href="#home" aria-label="KEIZE.FIND home"><span class="side-brand-mark">K</span><span class="side-brand-name">KEIZE<b>.</b>FIND</span></a>
   <div class="side-caption">EXPLORE</div>
   <nav class="side-nav" aria-label="Explore sections">
