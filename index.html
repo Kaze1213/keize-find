@@ -144,7 +144,7 @@ main,.site-footer,.site-header,.adminbar{position:relative;z-index:1}
 body{background:#050914}
 body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,9,20,.10),rgba(4,8,19,.36) 48%,rgba(4,8,18,.68));}
 #blackHoleCanvas{z-index:-1;opacity:.96}
-main,.site-footer,.site-header,.adminbar,.sidebar{position:relative;z-index:1}
+main,.site-footer,.site-header,.adminbar{position:relative;z-index:1}
 .site-header{background:rgba(5,10,22,.68);border-bottom-color:rgba(103,157,211,.18)}
 .sidebar,.panel,.project-card,.research-card,.about-panel,.featured-card,.admin-panel,.modal{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .project-card,.research-card,.featured-card,.about-panel{border-color:rgba(111,163,220,.20);box-shadow:0 14px 44px rgba(0,0,0,.20)}
@@ -347,6 +347,7 @@ init();
   const coarse=matchMedia("(pointer: coarse)").matches;
   let w=1,h=1,dpr=1,cx=.5,cy=.5,time=0,raf=0,last=0,frame=0,paused=false;
   let particles=[],stars=[],sprites=[],meteors=[],ripples=[];
+  const bgCanvas=document.createElement("canvas");let bgCtx=bgCanvas.getContext("2d");let bgDirty=true;
   const pointer={x:-1000,y:-1000,active:false,down:false};
   const palette=[
     {rgb:[72,205,255],hue:198},
@@ -384,6 +385,7 @@ init();
     dpr=Math.min(devicePixelRatio||1,coarse?1:1.25);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
+    bgCanvas.width=Math.max(1,Math.round(w*.5));bgCanvas.height=Math.max(1,Math.round(h*.5));bgDirty=true;
     const area=w*h;
     const count=coarse?Math.round(clamp(area/1550,360,760)):Math.round(clamp(area/1050,650,1450));
     if(!particles.length||Math.abs(oldW-w)>100||Math.abs(oldH-h)>100){
@@ -419,19 +421,24 @@ init();
     if(p.x<-80||p.x>w+80||p.y<-80||p.y>h+80)respawn(p);
   }
   function drawBackdrop(){
-    const bg=ctx.createLinearGradient(0,0,w,h);
-    bg.addColorStop(0,"#050a17");bg.addColorStop(.48,"#080d20");bg.addColorStop(1,"#09091b");
-    ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-    const nebula=(x,y,r,stops)=>{
-      const g=ctx.createRadialGradient(x,y,0,x,y,r);
-      stops.forEach(s=>g.addColorStop(s[0],s[1]));
-      ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
-    };
-    ctx.globalCompositeOperation="screen";
-    nebula(w*.17,h*.30,Math.max(w,h)*.54,[[0,"rgba(20,125,190,.12)"],[.42,"rgba(25,83,160,.055)"],[1,"rgba(0,0,0,0)"]]);
-    nebula(w*.82,h*.68,Math.max(w,h)*.58,[[0,"rgba(116,61,190,.12)"],[.48,"rgba(56,48,140,.045)"],[1,"rgba(0,0,0,0)"]]);
-    nebula(w*.55,h*.08,Math.max(w,h)*.3,[[0,"rgba(30,160,180,.055)"],[1,"rgba(0,0,0,0)"]]);
-    ctx.globalCompositeOperation="source-over";
+    if(bgDirty){
+      const bw=bgCanvas.width,bh=bgCanvas.height;
+      const bg=bgCtx.createLinearGradient(0,0,bw,bh);
+      bg.addColorStop(0,"#050a17");bg.addColorStop(.48,"#080d20");bg.addColorStop(1,"#09091b");
+      bgCtx.fillStyle=bg;bgCtx.fillRect(0,0,bw,bh);
+      const nebula=(x,y,r,stops)=>{
+        const g=bgCtx.createRadialGradient(x,y,0,x,y,r);
+        stops.forEach(s=>g.addColorStop(s[0],s[1]));
+        bgCtx.fillStyle=g;bgCtx.fillRect(x-r,y-r,r*2,r*2);
+      };
+      bgCtx.globalCompositeOperation="screen";
+      const m=Math.max(bw,bh);
+      nebula(bw*.17,bh*.30,m*.54,[[0,"rgba(20,125,190,.12)"],[.42,"rgba(25,83,160,.055)"],[1,"rgba(0,0,0,0)"]]);
+      nebula(bw*.82,bh*.68,m*.58,[[0,"rgba(116,61,190,.12)"],[.48,"rgba(56,48,140,.045)"],[1,"rgba(0,0,0,0)"]]);
+      nebula(bw*.55,bh*.08,m*.3,[[0,"rgba(30,160,180,.055)"],[1,"rgba(0,0,0,0)"]]);
+      bgCtx.globalCompositeOperation="source-over";bgDirty=false;
+    }
+    ctx.drawImage(bgCanvas,0,0,w,h);
   }
   function drawStars(){
     ctx.save();
