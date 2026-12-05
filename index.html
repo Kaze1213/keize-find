@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#080d18">
 <meta name="description" content="An independent atlas of ambitious projects, unusual questions and research worth exploring.">
 <title>KEIZE.FIND — An atlas for what comes next</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1b2d'/%3E%3Cpath d='M15 14h8v16l15-16h11L32 32l18 18H39L23 33v17h-8z' fill='%2361e6ff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -256,9 +257,21 @@ function renderPublic(){
 }
 async function init(){
  if(!window.supabase){$("authStatus").textContent="Supabase library could not load. Check the network or CDN access.";items=[];renderPublic();return}
- db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- try{const {data,error}=await db.auth.getSession();if(error)throw error;user=data?.session?.user||null;if(user&&!isAdminUser()){await db.auth.signOut();user=null}syncAdmin();await loadPublic()}catch(error){$("authStatus").textContent="Database connection issue: "+(error.message||"unknown error");items=[];renderPublic()}
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:"keize-find-auth-v2",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
  db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;syncAdmin()});
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  user=data?.session?.user||null;
+  if(user&&!isAdminUser()){await db.auth.signOut({scope:"local"});user=null}
+ }catch(error){
+  console.warn("Supabase saved session could not be restored; starting a clean public session.",error);
+  try{await db.auth.signOut({scope:"local"})}catch(cleanupError){console.warn("Local auth cleanup warning:",cleanupError)}
+  user=null;
+  $("authStatus").textContent="Your previous admin session expired. Sign in again when needed.";
+ }
+ syncAdmin();
+ await loadPublic();
 }
 async function loadPublic(){
  if(!db){items=[];renderPublic();return}
